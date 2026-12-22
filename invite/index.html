@@ -162,6 +162,18 @@
       opacity: 0;
       transform: scale(0.92);
     }
+        .seating-bottom-badge {
+      position: absolute;
+      bottom: 1.5%; /* sits in the space below .seating-white-box (bottom: 9%) */
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(220px, 68vw, 520px);
+      height: auto;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    
     .seating-white-box {
       position: absolute;
       top: 39%;
@@ -323,6 +335,14 @@
       alt="Search your name"
       class="seating-hint-badge"
     />
+
+        <img
+      id="seating-bottom-badge"
+      src="https://lh3.googleusercontent.com/d/1smI_kYVmpD_UQgpr8OnOpJgffcXNi-V7"
+      alt="Seating guide"
+      class="seating-bottom-badge"
+    />
+
 
     <div class="seating-white-box text-slate-900">
       <div class="seating-app-wrapper">
