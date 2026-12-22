@@ -9,12 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-  --canva-width: 1366;
-  --canva-height: 10208;
-}
-
-
     html, body {
       margin: 0;
       padding: 0;
@@ -68,36 +62,85 @@
       border-bottom: clamp(4px, 0.45vw, 6px) solid #000000;
     }
 
-    /* 2. Canva Embed locked to actual width/height ratio, no inner scroll */
-    .canva-full-section {
+    /* 2–5 & 7. Seamless Full-Width GIF / Image Sections */
+    .media-section {
+      position: relative;
       width: 100%;
       max-width: 960px;
-      margin: 0 auto;
+      margin: -1px auto 0;
       background: #f8f6e9;
       line-height: 0;
       overflow: hidden;
     }
-    .canva-embed-wrap {
-      position: relative;
+    .media-section img {
       width: 100%;
-      aspect-ratio: var(--canva-width) / var(--canva-height);
-      background: #f8f6e9;
-      overflow: hidden;
-    }
-    .canva-embed-wrap iframe {
-      position: absolute;
-      left: 0;
-      top: calc(-1 * var(--canva-crop-top));
-      width: 100%;
-      height: calc(100% + var(--canva-crop-top) + var(--canva-crop-bottom));
-      border: 0;
-      margin: 0;
-      padding: 0;
-      background: #f8f6e9;
-      overflow: hidden;
+      height: auto;
+      display: block;
     }
 
-    /* 3. Seating Section */
+    /* Button overlay for Section 2 ("Open") */
+    .btn-open-overlay {
+      position: absolute;
+      left: 50%;
+      top: 72%; /* Adjust % if needed to align with your GIF */
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.6rem, 2vw, 0.9rem) clamp(1.8rem, 6vw, 3rem);
+      border-radius: 9999px;
+      background: #5d6e47;
+      color: #f8f6e9;
+      font-size: clamp(0.9rem, 2.8vw, 1.15rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 2px solid #f8f6e9;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-open-overlay:hover {
+      background: #4b5a39;
+    }
+    .btn-open-overlay:active {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    /* Button overlay for Section 4 ("Temoean Restaurant") */
+    .btn-maps-overlay {
+      position: absolute;
+      left: 50%;
+      top: 66%; /* Adjust % to sit right over the button in the GIF */
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: clamp(0.55rem, 1.8vw, 0.85rem) clamp(1.3rem, 4.5vw, 2.2rem);
+      border-radius: 9999px;
+      background: #f3dc9a;
+      color: #3d300d;
+      font-size: clamp(0.82rem, 2.4vw, 1.05rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 2px solid #d4b86a;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      line-height: 1;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-maps-overlay:hover {
+      background: #ecd07e;
+    }
+    .btn-maps-overlay:active {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    /* 6. Seating Section */
     .seating-bg-section {
       position: relative;
       width: 100%;
@@ -160,22 +203,7 @@
       background: #94a3b8;
     }
 
-    /* 4. Bridge Section */
-    .bridge-section {
-      width: 100%;
-      max-width: 960px;
-      margin: -1px auto 0;
-      background: #f8f6e9;
-      line-height: 0;
-      overflow: hidden;
-    }
-    .bridge-section img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    /* 5. RSVP Section */
+    /* 8. RSVP Section */
     .rsvp-bg-section {
       position: relative;
       width: 100%;
@@ -211,7 +239,7 @@
   </style>
 </head>
 <body>
-  <!-- 1. GREETING HERO -->
+  <!-- 1. GREETING HERO ("Hi,") -->
   <section id="greeting-section" class="greeting-hero">
     <div class="greeting-box">
       <span class="greeting-hi">Hi,</span>
@@ -219,20 +247,53 @@
     </div>
   </section>
 
-  <!-- 2. FULL-PAGE CANVA DESIGN -->
-  <section id="canva-section" class="canva-full-section">
-    <div class="canva-embed-wrap">
-      <iframe
-        src="https://www.canva.com/design/DAHdzNMuXCw/JiQBK-8BNYtAEvZDuRZHdw/view?embed"
-        scrolling="no"
-        loading="lazy"
-        allowfullscreen="allowfullscreen"
-        allow="fullscreen; autoplay; clipboard-write; encrypted-media">
-      </iframe>
-    </div>
+  <!-- 2. GIF 1 + "OPEN" BUTTON -->
+  <section id="gif-section-2" class="media-section">
+    <img
+      src="https://lh3.googleusercontent.com/d/1Nj1EJqUJB-Nv_e5hnavVx7UBm6U2Ct5Q"
+      alt="Opening invitation"
+    />
+    <button
+      type="button"
+      class="btn-open-overlay"
+      onclick="document.getElementById('gif-section-3').scrollIntoView({ behavior: 'smooth' })">
+      Open
+    </button>
   </section>
 
-  <!-- 3. SEATING SECTION (Restored Unified Floor Plan) -->
+  <!-- 3. GIF 2 -->
+  <section id="gif-section-3" class="media-section">
+    <img
+      src="https://lh3.googleusercontent.com/d/1QiPWwjBdpUyPt-LXyOSbLyakh_y8Lg68"
+      alt="Invitation details"
+    />
+  </section>
+
+  <!-- 4. GIF 3 + "TEMOEAN RESTAURANT" BUTTON -->
+  <section id="gif-section-4" class="media-section">
+    <img
+      src="https://lh3.googleusercontent.com/d/1tYUm40ymtFE1DL0FvXjzCidRdOjSR_XO"
+      alt="Event location"
+    />
+    <a
+      href="https://maps.app.goo.gl/2BF8NjygW8huEvuj6"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-maps-overlay">
+      <span>&#128205;</span>
+      <span>Temoean Restaurant</span>
+    </a>
+  </section>
+
+  <!-- 5. GIF 4 -->
+  <section id="gif-section-5" class="media-section">
+    <img
+      src="https://lh3.googleusercontent.com/d/1KwidUuKQEU6b5o755qcBi4aJkKNWJxzK"
+      alt="Engagement details"
+    />
+  </section>
+
+  <!-- 6. SEATING SECTION -->
   <section id="seating-section" class="seating-bg-section">
     <img
       id="seating-bg-img"
@@ -405,15 +466,15 @@
     </div>
   </section>
 
-  <!-- 4. BRIDGE SECTION -->
-  <section id="bridge-section" class="bridge-section">
+  <!-- 7. BRIDGE SECTION (UPDATED) -->
+  <section id="bridge-section" class="media-section">
     <img
-      src="https://lh3.googleusercontent.com/d/16Byd1SH6kut6G7rMPe9WGDPpJJQZm9lt"
+      src="https://lh3.googleusercontent.com/d/14yFZi-1oBBaJtuYkJ3hbHL0yb0Vj_uRn"
       alt="Engagement transition"
     />
   </section>
 
-  <!-- 5. RSVP SECTION -->
+  <!-- 8. RSVP SECTION -->
   <section id="rsvp-section" class="rsvp-bg-section">
     <img
       src="https://lh3.googleusercontent.com/d/1m47SckoZFIRZLpNcBxUU6H5obs4BjLtO"
