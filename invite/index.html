@@ -78,52 +78,52 @@
       display: block;
     }
 
-/* Button overlay for Section 2 ("Open") — higher & larger */
-.btn-open-overlay {
-  position: absolute;
-  left: 50%;
-  top: 77%; /* Moved higher from 84% */
-  transform: translate(-50%, -50%);
-  width: clamp(300px, 88vw, 640px); /* Larger (was 220px / 64vw / 420px) */
-  padding: 0;
-  border: 0;
-  background: transparent;
-  line-height: 0;
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-.btn-open-overlay img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.btn-open-overlay:active {
-  transform: translate(-50%, -50%) scale(0.96);
-}
+    /* Button overlay for Section 2 ("Open") — higher & larger */
+    .btn-open-overlay {
+      position: absolute;
+      left: 50%;
+      top: 77%;
+      transform: translate(-50%, -50%);
+      width: clamp(300px, 88vw, 640px);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      line-height: 0;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .btn-open-overlay img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .btn-open-overlay:active {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
 
-/* Button overlay for Section 4 ("Temoean Restaurant") — higher & larger */
-.btn-maps-overlay {
-  position: absolute;
-  left: 50%;
-  top: 24%; /* Moved higher from 34% */
-  transform: translate(-50%, -50%);
-  width: clamp(340px, 95vw, 760px); /* Larger (was 280px / 78vw / 540px) */
-  padding: 0;
-  border: 0;
-  background: transparent;
-  line-height: 0;
-  display: block;
-  text-decoration: none;
-  transition: transform 0.15s ease;
-}
-.btn-maps-overlay img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.btn-maps-overlay:active {
-  transform: translate(-50%, -50%) scale(0.96);
-}
+    /* Button overlay for Section 4 ("Temoean Restaurant") — higher & larger */
+    .btn-maps-overlay {
+      position: absolute;
+      left: 50%;
+      top: 24%;
+      transform: translate(-50%, -50%);
+      width: clamp(340px, 95vw, 760px);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      line-height: 0;
+      display: block;
+      text-decoration: none;
+      transition: transform 0.15s ease;
+    }
+    .btn-maps-overlay img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .btn-maps-overlay:active {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
 
     /* 6. Seating Section */
     .seating-bg-section {
@@ -139,6 +139,25 @@
       width: 100%;
       height: auto;
       display: block;
+    }
+    .seating-app-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .seating-hint-badge {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      width: clamp(78px, 20vw, 132px);
+      height: auto;
+      z-index: 40;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .seating-hint-badge.is-hidden {
+      opacity: 0;
+      transform: scale(0.92);
     }
     .seating-white-box {
       position: absolute;
@@ -203,20 +222,20 @@
       height: auto;
       display: block;
     }
-.rsvp-overlay-box {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 94% 6% 1.75rem; /* raised from 82% to push the card down */
-  line-height: 1.35;
-}
-@media (min-width: 641px) {
-  .rsvp-overlay-box {
-    padding: 70% 8% 2.5rem; /* raised from 58% to push the card down */
-  }
-}
+    .rsvp-overlay-box {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 94% 6% 1.75rem;
+      line-height: 1.35;
+    }
+    @media (min-width: 641px) {
+      .rsvp-overlay-box {
+        padding: 70% 8% 2.5rem;
+      }
+    }
 
     .rsvp-card {
       width: 100%;
@@ -233,24 +252,23 @@
     </div>
   </section>
 
-<!-- 2. GIF 1 + "OPEN" IMAGE BUTTON -->
-<section id="gif-section-2" class="media-section">
-  <img
-    src="https://lh3.googleusercontent.com/d/1Nj1EJqUJB-Nv_e5hnavVx7UBm6U2Ct5Q"
-    alt="Opening invitation"
-  />
-  <button
-    type="button"
-    class="btn-open-overlay"
-    aria-label="Open invitation"
-    onclick="document.getElementById('gif-section-3').scrollIntoView({ behavior: 'smooth' })">
+  <!-- 2. GIF 1 + "OPEN" IMAGE BUTTON -->
+  <section id="gif-section-2" class="media-section">
     <img
-      src="https://lh3.googleusercontent.com/d/1ypzBGNeAzZuGXlsW8F9uklRQCcpN55Lk"
-      alt="Open"
+      src="https://lh3.googleusercontent.com/d/1Nj1EJqUJB-Nv_e5hnavVx7UBm6U2Ct5Q"
+      alt="Opening invitation"
     />
-  </button>
-</section>
-
+    <button
+      type="button"
+      class="btn-open-overlay"
+      aria-label="Open invitation"
+      onclick="document.getElementById('gif-section-3').scrollIntoView({ behavior: 'smooth' })">
+      <img
+        src="https://lh3.googleusercontent.com/d/1ypzBGNeAzZuGXlsW8F9uklRQCcpN55Lk"
+        alt="Open"
+      />
+    </button>
+  </section>
 
   <!-- 3. GIF 2 -->
   <section id="gif-section-3" class="media-section">
@@ -260,25 +278,24 @@
     />
   </section>
 
-<!-- 4. GIF 3 (NEW BACKGROUND) + "TEMOEAN RESTAURANT" IMAGE BUTTON -->
-<section id="gif-section-4" class="media-section">
-  <img
-    src="https://lh3.googleusercontent.com/d/1BgYWM8XMgtrvInSqhBl3iJN7EI6H90CN"
-    alt="Event location"
-  />
-  <a
-    href="https://maps.app.goo.gl/2BF8NjygW8huEvuj6"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Temoean Restaurant location on Google Maps"
-    class="btn-maps-overlay">
+  <!-- 4. GIF 3 (NEW BACKGROUND) + "TEMOEAN RESTAURANT" IMAGE BUTTON -->
+  <section id="gif-section-4" class="media-section">
     <img
-      src="https://lh3.googleusercontent.com/d/13wkb-BQJqHCXfo3r0-G8bcuZsrpSM0Dx"
-      alt="Temoean Restaurant"
+      src="https://lh3.googleusercontent.com/d/1BgYWM8XMgtrvInSqhBl3iJN7EI6H90CN"
+      alt="Event location"
     />
-  </a>
-</section>
-
+    <a
+      href="https://maps.app.goo.gl/2BF8NjygW8huEvuj6"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Temoean Restaurant location on Google Maps"
+      class="btn-maps-overlay">
+      <img
+        src="https://lh3.googleusercontent.com/d/13wkb-BQJqHCXfo3r0-G8bcuZsrpSM0Dx"
+        alt="Temoean Restaurant"
+      />
+    </a>
+  </section>
 
   <!-- 5. GIF 4 -->
   <section id="gif-section-5" class="media-section">
@@ -291,172 +308,180 @@
   <!-- 6. SEATING SECTION -->
   <section id="seating-section" class="seating-bg-section">
     <img
-      id="seating-bg-img"
       src="https://lh3.googleusercontent.com/d/10Eniz5qhvc5Ee5ehm5dEPk0mEdAEmjax"
-      alt="Now, let's get you seated."
+      alt="Seating background"
       class="seating-bg-img"
     />
 
     <div class="seating-white-box text-slate-900">
-      <div id="toast" class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2 max-w-[92%] text-center toast-animate">
-        <span id="toast-dot" class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
-        <span id="toast-message">Notification</span>
-      </div>
+      <div class="seating-app-wrapper">
+        <img
+          id="seating-hint-badge"
+          src="https://lh3.googleusercontent.com/d/1wBV-VflOVQfIfnE3EwqPwedXXFGkv4d9"
+          alt="Search your name"
+          class="seating-hint-badge"
+        />
 
-      <div class="shrink-0 bg-white border-b border-slate-200 px-2.5 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div class="relative flex-1">
-          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-          </svg>
-          <input id="search-input" type="text" placeholder="Search guest name or seat ID..."
-            class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+        <div id="toast" class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2 max-w-[92%] text-center toast-animate">
+          <span id="toast-dot" class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+          <span id="toast-message">Notification</span>
         </div>
 
-        <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
-          <button id="refresh-btn" type="button" title="Refresh from Google Sheet" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 active:scale-95 transition cursor-pointer">
-            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span id="sync-label">Live</span>
-          </button>
-
-          <div class="flex items-center gap-1 bg-slate-50 p-0.5 rounded-xl border border-slate-200/80">
-            <button id="zoom-out" type="button" aria-label="Zoom out" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center hover:bg-slate-100 active:scale-95 transition cursor-pointer">&minus;</button>
-            <span id="zoom-level" class="w-10 text-center text-[11px] font-bold text-slate-700 select-none">160%</span>
-            <button id="zoom-in" type="button" aria-label="Zoom in" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center hover:bg-slate-100 active:scale-95 transition cursor-pointer">+</button>
-            <button id="zoom-fit" type="button" class="px-2 h-6 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-[11px] hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 active:scale-95 transition cursor-pointer">Fit</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex-1 min-h-0 flex flex-col bg-white p-2">
-        <div class="flex items-center justify-between mb-1.5 px-1 shrink-0">
-          <div class="flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Temoean Bogor — Unified Floor Plan</span>
-          </div>
-          <span class="text-[10px] font-medium text-slate-400 hidden sm:inline">Scroll or use zoom controls to explore</span>
-        </div>
-
-        <div id="map-scroll" class="map-scroll flex-1 min-h-0 w-full overflow-x-auto overflow-y-auto rounded-xl border border-slate-100 bg-slate-50/50">
-          <div id="map-zoom-container" style="width: 160%; min-width: 160%; transition: width 0.2s ease, min-width 0.2s ease;">
-            <svg id="floor-plan-svg" viewBox="0 0 1400 700" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <pattern id="corridorHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                  <line x1="0" y1="0" x2="0" y2="12" stroke="#e2e8f0" stroke-width="2" />
-                </pattern>
-                <pattern id="gardenDots" width="14" height="14" patternUnits="userSpaceOnUse">
-                  <circle cx="3" cy="3" r="1.1" fill="#86efac" opacity="0.65" />
-                </pattern>
-                <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
-                  <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.06" />
-                </filter>
-              </defs>
-
-              <rect x="0" y="0" width="1400" height="700" rx="16" fill="#ffffff" />
-              <rect x="28" y="378" width="1080" height="97" fill="url(#corridorHatch)" />
-              <text x="95" y="432" font-size="11" font-weight="800" fill="#64748b" letter-spacing="2">CORRIDOR</text>
-
-              <rect x="1158" y="56" width="196" height="390" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" />
-              <rect x="1226" y="106" width="34" height="292" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
-              <text x="1243" y="252" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b" letter-spacing="1.5" transform="rotate(-90 1243 252)">OUTDOOR AREA</text>
-
-              <rect x="506" y="140" width="528" height="236" rx="22" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
-              <text x="770" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="#94a3b8" letter-spacing="2">MAIN DINING AREA</text>
-
-              <path d="M 642 176 Q 672 176 672 260 Q 672 344 642 344 L 634 344 Q 660 344 660 260 Q 660 176 634 176 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
-              <path d="M 918 176 Q 888 176 888 260 Q 888 344 918 344 L 926 344 Q 900 344 900 260 Q 900 176 926 176 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
-
-              <rect x="28" y="475" width="210" height="196" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
-              <text x="133" y="580" text-anchor="middle" font-size="11" font-weight="800" fill="#64748b" letter-spacing="1.5">STORAGE</text>
-
-              <rect x="238" y="475" width="110" height="196" fill="#fff1f2" stroke="#1e293b" stroke-width="2" />
-              <text x="293" y="568" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">LIFT</text>
-              <text x="293" y="583" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">LOBBY</text>
-
-              <rect x="348" y="475" width="206" height="196" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
-              <rect x="366" y="492" width="170" height="36" rx="8" fill="#fefce8" stroke="#1e293b" stroke-width="2" />
-              <text x="451" y="514" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e293b">2 STALL &amp; SOUP + 1 APPT</text>
-              <text x="451" y="600" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8" letter-spacing="1">SERVICE AREA</text>
-
-              <rect x="554" y="475" width="24" height="196" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
-
-              <rect x="614" y="518" width="52" height="118" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="2" filter="url(#softShadow)" />
-              <text x="640" y="577" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b" letter-spacing="1.2" transform="rotate(-90 640 577)">RECEPTIONIST</text>
-
-              <rect x="748" y="520" width="548" height="68" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
-              <text x="1022" y="559" text-anchor="middle" font-size="12" font-weight="800" fill="#64748b" letter-spacing="4">FOYER</text>
-              <rect x="768" y="542" width="90" height="24" rx="12" fill="#ecfdf5" />
-              <text x="813" y="558" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">&larr; Main Entry</text>
-
-              <rect x="748" y="602" width="548" height="44" rx="12" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5" />
-              <rect x="748" y="602" width="548" height="44" rx="12" fill="url(#gardenDots)" />
-              <text x="1220" y="629" font-size="10" font-weight="800" fill="#15803d" letter-spacing="2">GARDEN</text>
-
-              <rect x="28" y="28" width="340" height="350" rx="0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
-              <line x1="198" y1="28" x2="198" y2="378" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" />
-
-              <rect x="64" y="48" width="76" height="22" rx="11" fill="#0f172a" />
-              <text x="102" y="63" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff" letter-spacing="0.8">PRIVATE</text>
-              <text x="102" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">GROOM'S</text>
-              <text x="102" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">ROOM</text>
-              <rect x="86" y="126" width="36" height="178" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
-              <text x="104" y="215" text-anchor="middle" font-size="9" font-weight="800" fill="#64748b" letter-spacing="1" transform="rotate(-90 104 215)">TABLE</text>
-              <text x="102" y="340" text-anchor="middle" font-size="8.5" font-weight="700" fill="#94a3b8">NOT AVAILABLE</text>
-
-              <rect x="234" y="48" width="76" height="22" rx="11" fill="#0f172a" />
-              <text x="272" y="63" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff" letter-spacing="0.8">PRIVATE</text>
-              <text x="272" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">BRIDE'S</text>
-              <text x="272" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">ROOM</text>
-              <rect x="256" y="126" width="36" height="178" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
-              <text x="274" y="215" text-anchor="middle" font-size="9" font-weight="800" fill="#64748b" letter-spacing="1" transform="rotate(-90 274 215)">TABLE</text>
-              <text x="272" y="340" text-anchor="middle" font-size="8.5" font-weight="700" fill="#94a3b8">NOT AVAILABLE</text>
-
-              <rect x="572" y="28" width="18" height="82" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
-              <rect x="916" y="28" width="18" height="82" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
-
-              <path d="M 392 48 L 548 48 L 548 84 L 434 84 L 434 118 L 392 118 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2" filter="url(#softShadow)" />
-              <text x="486" y="70" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b" letter-spacing="1.2">BUFFET</text>
-
-              <rect x="384" y="168" width="118" height="184" rx="16" fill="#ffffff" stroke="#1e293b" stroke-width="2" filter="url(#softShadow)" />
-              <rect x="462" y="168" width="40" height="184" rx="14" fill="#fefce8" stroke="#1e293b" stroke-width="2" />
-              <text x="423" y="264" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">BAR</text>
-              <text x="482" y="260" text-anchor="middle" font-size="9" font-weight="800" fill="#1e293b" letter-spacing="0.8" transform="rotate(-90 482 260)">AIR MINUM &amp; DESSERT</text>
-
-              <rect x="1104" y="166" width="32" height="196" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" filter="url(#softShadow)" />
-              <text x="1120" y="264" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e293b" letter-spacing="1.8" transform="rotate(-90 1120 264)">BACKDROP</text>
-
-              <rect x="752" y="420" width="98" height="46" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="2" filter="url(#softShadow)" />
-              <text x="801" y="440" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">COFFEE</text>
-              <text x="801" y="454" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">BREAKS</text>
-              <rect x="868" y="422" width="18" height="62" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
-
-              <path d="M 28 378 L 28 28 L 1110 28 Q 1146 28 1146 64 L 1146 446 Q 1146 485 1106 485 L 748 485 Q 702 485 702 532 L 702 626 Q 702 671 656 671 L 554 671"
-                    fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round" />
-              <path d="M 28 378 L 336 378 Q 368 378 368 346 L 368 28"
-                    fill="none" stroke="#1e293b" stroke-width="2.5" />
-              <line x1="28" y1="475" x2="554" y2="475" stroke="#1e293b" stroke-width="2.5" />
-
-              <g id="unavailable-seats-layer"></g>
-              <g id="zones-layer"></g>
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <div class="shrink-0 bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="bottom-icon" class="w-8 h-8 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <div class="shrink-0 bg-white border-b border-slate-200 px-2.5 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="relative flex-1">
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
             </svg>
+            <input id="search-input" type="text" placeholder="Search guest name or seat ID..."
+              class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
           </div>
-          <div class="min-w-0">
-            <p id="bottom-title" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Find your assigned seat</p>
-            <p id="bottom-subtitle" class="text-[11px] font-medium text-slate-500 truncate">Search your name or tap any seat to see who sits there</p>
+
+          <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
+            <button id="refresh-btn" type="button" title="Refresh from Google Sheet" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 active:scale-95 transition cursor-pointer">
+              <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="sync-label">Live</span>
+            </button>
+
+            <div class="flex items-center gap-1 bg-slate-50 p-0.5 rounded-xl border border-slate-200/80">
+              <button id="zoom-out" type="button" aria-label="Zoom out" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center hover:bg-slate-100 active:scale-95 transition cursor-pointer">&minus;</button>
+              <span id="zoom-level" class="w-10 text-center text-[11px] font-bold text-slate-700 select-none">160%</span>
+              <button id="zoom-in" type="button" aria-label="Zoom in" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center hover:bg-slate-100 active:scale-95 transition cursor-pointer">+</button>
+              <button id="zoom-fit" type="button" class="px-2 h-6 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-[11px] hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 active:scale-95 transition cursor-pointer">Fit</button>
+            </div>
           </div>
         </div>
-        <button id="clear-btn" type="button" class="hidden shrink-0 px-3 py-1.5 rounded-xl font-bold text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition-all">
-          Clear
-        </button>
+
+        <div class="flex-1 min-h-0 flex flex-col bg-white p-2">
+          <div class="flex items-center justify-between mb-1.5 px-1 shrink-0">
+            <div class="flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Temoean Bogor — Unified Floor Plan</span>
+            </div>
+            <span class="text-[10px] font-medium text-slate-400 hidden sm:inline">Scroll or use zoom controls to explore</span>
+          </div>
+
+          <div id="map-scroll" class="map-scroll flex-1 min-h-0 w-full overflow-x-auto overflow-y-auto rounded-xl border border-slate-100 bg-slate-50/50">
+            <div id="map-zoom-container" style="width: 160%; min-width: 160%; transition: width 0.2s ease, min-width 0.2s ease;">
+              <svg id="floor-plan-svg" viewBox="0 0 1400 700" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="corridorHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <line x1="0" y1="0" x2="0" y2="12" stroke="#e2e8f0" stroke-width="2" />
+                  </pattern>
+                  <pattern id="gardenDots" width="14" height="14" patternUnits="userSpaceOnUse">
+                    <circle cx="3" cy="3" r="1.1" fill="#86efac" opacity="0.65" />
+                  </pattern>
+                  <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                    <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.06" />
+                  </filter>
+                </defs>
+
+                <rect x="0" y="0" width="1400" height="700" rx="16" fill="#ffffff" />
+                <rect x="28" y="378" width="1080" height="97" fill="url(#corridorHatch)" />
+                <text x="95" y="432" font-size="11" font-weight="800" fill="#64748b" letter-spacing="2">CORRIDOR</text>
+
+                <rect x="1158" y="56" width="196" height="390" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" />
+                <rect x="1226" y="106" width="34" height="292" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+                <text x="1243" y="252" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b" letter-spacing="1.5" transform="rotate(-90 1243 252)">OUTDOOR AREA</text>
+
+                <rect x="506" y="140" width="528" height="236" rx="22" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+                <text x="770" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="#94a3b8" letter-spacing="2">MAIN DINING AREA</text>
+
+                <path d="M 642 176 Q 672 176 672 260 Q 672 344 642 344 L 634 344 Q 660 344 660 260 Q 660 176 634 176 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
+                <path d="M 918 176 Q 888 176 888 260 Q 888 344 918 344 L 926 344 Q 900 344 900 260 Q 900 176 926 176 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
+
+                <rect x="28" y="475" width="210" height="196" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
+                <text x="133" y="580" text-anchor="middle" font-size="11" font-weight="800" fill="#64748b" letter-spacing="1.5">STORAGE</text>
+
+                <rect x="238" y="475" width="110" height="196" fill="#fff1f2" stroke="#1e293b" stroke-width="2" />
+                <text x="293" y="568" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">LIFT</text>
+                <text x="293" y="583" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">LOBBY</text>
+
+                <rect x="348" y="475" width="206" height="196" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
+                <rect x="366" y="492" width="170" height="36" rx="8" fill="#fefce8" stroke="#1e293b" stroke-width="2" />
+                <text x="451" y="514" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e293b">2 STALL &amp; SOUP + 1 APPT</text>
+                <text x="451" y="600" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8" letter-spacing="1">SERVICE AREA</text>
+
+                <rect x="554" y="475" width="24" height="196" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+
+                <rect x="614" y="518" width="52" height="118" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="2" filter="url(#softShadow)" />
+                <text x="640" y="577" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b" letter-spacing="1.2" transform="rotate(-90 640 577)">RECEPTIONIST</text>
+
+                <rect x="748" y="520" width="548" height="68" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+                <text x="1022" y="559" text-anchor="middle" font-size="12" font-weight="800" fill="#64748b" letter-spacing="4">FOYER</text>
+                <rect x="768" y="542" width="90" height="24" rx="12" fill="#ecfdf5" />
+                <text x="813" y="558" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">&larr; Main Entry</text>
+
+                <rect x="748" y="602" width="548" height="44" rx="12" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5" />
+                <rect x="748" y="602" width="548" height="44" rx="12" fill="url(#gardenDots)" />
+                <text x="1220" y="629" font-size="10" font-weight="800" fill="#15803d" letter-spacing="2">GARDEN</text>
+
+                <rect x="28" y="28" width="340" height="350" rx="0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+                <line x1="198" y1="28" x2="198" y2="378" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" />
+
+                <rect x="64" y="48" width="76" height="22" rx="11" fill="#0f172a" />
+                <text x="102" y="63" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff" letter-spacing="0.8">PRIVATE</text>
+                <text x="102" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">GROOM'S</text>
+                <text x="102" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">ROOM</text>
+                <rect x="86" y="126" width="36" height="178" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+                <text x="104" y="215" text-anchor="middle" font-size="9" font-weight="800" fill="#64748b" letter-spacing="1" transform="rotate(-90 104 215)">TABLE</text>
+                <text x="102" y="340" text-anchor="middle" font-size="8.5" font-weight="700" fill="#94a3b8">NOT AVAILABLE</text>
+
+                <rect x="234" y="48" width="76" height="22" rx="11" fill="#0f172a" />
+                <text x="272" y="63" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff" letter-spacing="0.8">PRIVATE</text>
+                <text x="272" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">BRIDE'S</text>
+                <text x="272" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">ROOM</text>
+                <rect x="256" y="126" width="36" height="178" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+                <text x="274" y="215" text-anchor="middle" font-size="9" font-weight="800" fill="#64748b" letter-spacing="1" transform="rotate(-90 274 215)">TABLE</text>
+                <text x="272" y="340" text-anchor="middle" font-size="8.5" font-weight="700" fill="#94a3b8">NOT AVAILABLE</text>
+
+                <rect x="572" y="28" width="18" height="82" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+                <rect x="916" y="28" width="18" height="82" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+
+                <path d="M 392 48 L 548 48 L 548 84 L 434 84 L 434 118 L 392 118 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2" filter="url(#softShadow)" />
+                <text x="486" y="70" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b" letter-spacing="1.2">BUFFET</text>
+
+                <rect x="384" y="168" width="118" height="184" rx="16" fill="#ffffff" stroke="#1e293b" stroke-width="2" filter="url(#softShadow)" />
+                <rect x="462" y="168" width="40" height="184" rx="14" fill="#fefce8" stroke="#1e293b" stroke-width="2" />
+                <text x="423" y="264" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">BAR</text>
+                <text x="482" y="260" text-anchor="middle" font-size="9" font-weight="800" fill="#1e293b" letter-spacing="0.8" transform="rotate(-90 482 260)">AIR MINUM &amp; DESSERT</text>
+
+                <rect x="1104" y="166" width="32" height="196" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" filter="url(#softShadow)" />
+                <text x="1120" y="264" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e293b" letter-spacing="1.8" transform="rotate(-90 1120 264)">BACKDROP</text>
+
+                <rect x="752" y="420" width="98" height="46" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="2" filter="url(#softShadow)" />
+                <text x="801" y="440" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">COFFEE</text>
+                <text x="801" y="454" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">BREAKS</text>
+                <rect x="868" y="422" width="18" height="62" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+
+                <path d="M 28 378 L 28 28 L 1110 28 Q 1146 28 1146 64 L 1146 446 Q 1146 485 1106 485 L 748 485 Q 702 485 702 532 L 702 626 Q 702 671 656 671 L 554 671"
+                      fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round" />
+                <path d="M 28 378 L 336 378 Q 368 378 368 346 L 368 28"
+                      fill="none" stroke="#1e293b" stroke-width="2.5" />
+                <line x1="28" y1="475" x2="554" y2="475" stroke="#1e293b" stroke-width="2.5" />
+
+                <g id="unavailable-seats-layer"></g>
+                <g id="zones-layer"></g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="shrink-0 bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="bottom-icon" class="w-8 h-8 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p id="bottom-title" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Find your assigned seat</p>
+              <p id="bottom-subtitle" class="text-[11px] font-medium text-slate-500 truncate">Search your name or tap any seat to see who sits there</p>
+            </div>
+          </div>
+          <button id="clear-btn" type="button" class="hidden shrink-0 px-3 py-1.5 rounded-xl font-bold text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition-all">
+            Clear
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -469,13 +494,13 @@
     />
   </section>
 
-<!-- 8. RSVP SECTION -->
-<section id="rsvp-section" class="rsvp-bg-section">
-  <img
-    src="https://lh3.googleusercontent.com/d/1m47SckoZFIRZLpNcBxUU6H5obs4BjLtO?v=2"
-    alt="RSVP background"
-    class="rsvp-bg-img"
-  />
+  <!-- 8. RSVP SECTION -->
+  <section id="rsvp-section" class="rsvp-bg-section">
+    <img
+      src="https://lh3.googleusercontent.com/d/1m47SckoZFIRZLpNcBxUU6H5obs4BjLtO?v=2"
+      alt="RSVP background"
+      class="rsvp-bg-img"
+    />
     <div class="rsvp-overlay-box">
       <div class="rsvp-card bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 p-4 sm:p-6">
         <p class="text-xs sm:text-sm text-slate-500 mb-3 sm:mb-4">Confirm your attendance so we can save your seat.</p>
@@ -530,6 +555,14 @@
       function getParamTo() {
         const params = new URLSearchParams(window.location.search);
         return (params.get('to') || '').trim();
+      }
+
+      function updateHintBadge() {
+        const badge = document.getElementById('seating-hint-badge');
+        const input = document.getElementById('search-input');
+        if (!badge || !input) return;
+        const hasSearchText = input.value.trim().length > 0;
+        badge.classList.toggle('is-hidden', hasSearchText);
       }
 
       function applyGreetingAndRsvp() {
@@ -817,10 +850,10 @@
         renderHorizontalTable(gUpper, 'B', 'B', 960, 36, 6, 22, 6);
         zonesLayer.appendChild(gUpper);
 
-const gLeft = svgEl('g', { 'data-zone-group': 'dining-left' });
-renderVerticalTable(gLeft, 'I', 'I', 538, 162, false, false, 22, 6);
-renderVerticalTable(gLeft, 'J', 'J', 538, 278, false, false, 22, 6);
-zonesLayer.appendChild(gLeft);
+        const gLeft = svgEl('g', { 'data-zone-group': 'dining-left' });
+        renderVerticalTable(gLeft, 'I', 'I', 538, 162, false, false, 22, 6);
+        renderVerticalTable(gLeft, 'J', 'J', 538, 278, false, false, 22, 6);
+        zonesLayer.appendChild(gLeft);
 
         const gCenter = svgEl('g', { 'data-zone-group': 'dining-center' });
         renderVerticalTable(gCenter, 'F', 'F', 688, 206, true, true, 22, 6);
@@ -859,8 +892,20 @@ zonesLayer.appendChild(gLeft);
         userAdjustedScroll = true;
       }, { passive: true });
 
-      document.getElementById('search-input').addEventListener('input', (e) => { searchQuery = e.target.value; updateSeatVisuals(); });
-      document.getElementById('clear-btn').addEventListener('click', () => { selectedSeatId = null; searchQuery = ''; document.getElementById('search-input').value = ''; updateSeatVisuals(); });
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        updateHintBadge();
+        updateSeatVisuals();
+      });
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        selectedSeatId = null;
+        searchQuery = '';
+        document.getElementById('search-input').value = '';
+        updateHintBadge();
+        updateSeatVisuals();
+      });
+
       document.getElementById('refresh-btn').addEventListener('click', () => fetchSheetData(true));
       document.getElementById('zoom-in').addEventListener('click', () => applyZoom(zoomPercent + 20));
       document.getElementById('zoom-out').addEventListener('click', () => applyZoom(zoomPercent - 20));
@@ -900,10 +945,19 @@ zonesLayer.appendChild(gLeft);
         }
       });
 
+      const initialTo = getParamTo();
+      if (initialTo) {
+        const searchEl = document.getElementById('search-input');
+        searchEl.value = initialTo;
+        searchQuery = initialTo;
+      }
+
       applyGreetingAndRsvp();
       seedEmptySeats();
       renderFloorPlan();
       applyZoom(160);
+      updateHintBadge();
+      updateSeatVisuals();
       updateBottomBar();
       window.addEventListener('load', () => setDefaultScrollView(true));
       document.getElementById('seating-bg-img').addEventListener('load', () => setDefaultScrollView(false));
