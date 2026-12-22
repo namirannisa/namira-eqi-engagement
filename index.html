@@ -203,20 +203,21 @@
       height: auto;
       display: block;
     }
-    .rsvp-overlay-box {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 82% 6% 1.75rem;
-      line-height: 1.35;
-    }
-    @media (min-width: 641px) {
-      .rsvp-overlay-box {
-        padding: 58% 8% 2.5rem;
-      }
-    }
+.rsvp-overlay-box {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 90% 6% 1.75rem; /* raised from 82% to push the card down */
+  line-height: 1.35;
+}
+@media (min-width: 641px) {
+  .rsvp-overlay-box {
+    padding: 66% 8% 2.5rem; /* raised from 58% to push the card down */
+  }
+}
+
     .rsvp-card {
       width: 100%;
       max-width: 520px;
