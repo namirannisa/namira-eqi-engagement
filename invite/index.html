@@ -606,11 +606,11 @@
         const displayName = guestData.name || getParamTo();
 
         if (displayName) {
-          nameEl.textContent = displayName;
+          nameEl.textContent = `${displayName}!`;
           nameEl.classList.remove('is-blank');
           rsvpName.value = displayName;
         } else {
-          nameEl.textContent = 'Guest';
+          nameEl.textContent = 'Guest!';
           nameEl.classList.add('is-blank');
           rsvpName.value = '';
         }
