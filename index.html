@@ -10,10 +10,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      /* Match this to your Canva design's aspect ratio (width / height) */
+      /* Adjust to match your Canva design's true aspect ratio (width / height) */
       --canva-aspect: 9 / 16;
-      --canva-crop-top: 28px;
-      --canva-crop-bottom: 56px;
+      --canva-crop-top: 0px;
+      --canva-crop-bottom: 0px;
     }
 
     html, body {
@@ -69,35 +69,29 @@
       border-bottom: clamp(4px, 0.45vw, 6px) solid #000000;
     }
 
-    /* 2. Full-page Canva Embed — aspect-matched, zero inner scroll */
+    /* 2. Seamless Canva Embed (no inner scroll frame) */
     .canva-full-section {
       width: 100%;
       max-width: 960px;
-      margin: -1px auto 0;
+      margin: 0 auto;
       background: #f8f6e9;
-      overflow: hidden;
       line-height: 0;
     }
     .canva-embed-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: var(--canva-aspect);
-      overflow: hidden;
       background: #f8f6e9;
-      touch-action: pan-y;
     }
     .canva-embed-wrap iframe {
       position: absolute;
-      left: 0;
-      top: calc(-1 * var(--canva-crop-top));
+      inset: 0;
       width: 100%;
-      height: calc(100% + var(--canva-crop-top) + var(--canva-crop-bottom));
+      height: 100%;
       border: 0;
       margin: 0;
       padding: 0;
       background: #f8f6e9;
-      overflow: hidden;
-      pointer-events: none;
     }
 
     /* 3. Seating Section */
@@ -227,7 +221,6 @@
     <div class="canva-embed-wrap">
       <iframe
         src="https://www.canva.com/design/DAHdzNMuXCw/JiQBK-8BNYtAEvZDuRZHdw/view?embed"
-        scrolling="no"
         loading="lazy"
         allowfullscreen="allowfullscreen"
         allow="fullscreen; autoplay; clipboard-write; encrypted-media">
@@ -235,7 +228,7 @@
     </div>
   </section>
 
-  <!-- 3. SEATING SECTION -->
+  <!-- 3. SEATING SECTION (Restored Unified Floor Plan) -->
   <section id="seating-section" class="seating-bg-section">
     <img
       src="https://lh3.googleusercontent.com/d/10Eniz5qhvc5Ee5ehm5dEPk0mEdAEmjax"
@@ -279,11 +272,11 @@
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             <span class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Temoean Bogor — Unified Floor Plan</span>
           </div>
-          <span class="text-[10px] font-medium text-slate-400 hidden sm:inline">Scroll or zoom to explore</span>
+          <span class="text-[10px] font-medium text-slate-400 hidden sm:inline">Scroll or use zoom controls to explore</span>
         </div>
 
-        <div id="map-scroll" class="map-scroll flex-1 min-h-0 w-full overflow-x-auto overflow-y-auto rounded-xl border border-slate-100 bg-slate-50/50">
-          <div id="map-zoom-container" style="width: 160%; transition: width 0.2s ease;">
+        <div class="map-scroll flex-1 min-h-0 w-full overflow-x-auto overflow-y-auto rounded-xl border border-slate-100 bg-slate-50/50">
+          <div id="map-zoom-container" style="width: 160%; min-width: 780px; transition: width 0.2s ease;">
             <svg id="floor-plan-svg" viewBox="0 0 1400 700" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <pattern id="corridorHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -397,7 +390,7 @@
           </div>
           <div class="min-w-0">
             <p id="bottom-title" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Find your assigned seat</p>
-            <p id="bottom-subtitle" class="text-[11px] font-medium text-slate-500 truncate">Search your name or tap any seat</p>
+            <p id="bottom-subtitle" class="text-[11px] font-medium text-slate-500 truncate">Search your name or tap any seat to see who sits there</p>
           </div>
         </div>
         <button id="clear-btn" type="button" class="hidden shrink-0 px-3 py-1.5 rounded-xl font-bold text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition-all">
@@ -458,281 +451,390 @@
   </section>
 
   <script>
-    const SHEET_ID = '1-7LEgOMUjgjxmC3OTuB3INd7S35erQGRsio8ogd1F1g';
-    const SHEET_GID = '1498161826';
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwO4c1ozAPjGz3BunOruSRgZbniLqUNRGnuMZxVnnuZ3TyRIamJrDyjondpWPF6V8vqOw/exec';
+    (function () {
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const SHEET_ID = '1-7LEgOMUjgjxmC3OTuB3INd7S35erQGRsio8ogd1F1g';
+      const SHEET_GID = '1498161826';
+      const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}&range=B:F`;
+      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwO4c1ozAPjGz3BunOruSRgZbniLqUNRGnuMZxVnnuZ3TyRIamJrDyjondpWPF6V8vqOw/exec';
 
-    const DEFAULT_GUEST = { name: '', pax: '', seat: '' };
-    let guestData = { ...DEFAULT_GUEST };
-    let selectedSeat = null;
-    let currentZoom = 160;
-    let seatAssignments = {};
-    let searchTerm = '';
+      const seatMap = new Map();
+      let guestData = { name: '', pax: '', seat: '' };
+      let selectedSeatId = null;
+      let searchQuery = '';
+      let zoomPercent = 160;
+      let toastTimer = null;
 
-    const SEAT_STYLE = {
-      defaultFill: '#f3dc9a',
-      defaultStroke: '#b59449',
-      activeFill: '#22c55e',
-      activeStroke: '#15803d',
-      textDark: '#1e293b',
-      textActive: '#ffffff'
-    };
-
-    const FLOOR_ZONES = [
-      { id: 'A', label: 'A', x: 520, y: 184, w: 96, h: 42, seats: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'] },
-      { id: 'B', label: 'B', x: 702, y: 184, w: 146, h: 42, seats: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'] },
-      { id: 'C', label: 'C', x: 928, y: 184, w: 96, h: 42, seats: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'] },
-      { id: 'D', label: 'D', x: 688, y: 244, w: 174, h: 44, seats: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6'] },
-      { id: 'E', label: 'E', x: 520, y: 312, w: 96, h: 44, seats: ['E1', 'E2', 'E3', 'E4', 'E5', 'E6'] },
-      { id: 'F', label: 'F', x: 702, y: 312, w: 146, h: 44, seats: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'] },
-      { id: 'G', label: 'G', x: 928, y: 312, w: 96, h: 44, seats: ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'] },
-      { id: 'H', label: 'H', x: 582, y: 386, w: 146, h: 40, seats: ['H1', 'H2', 'H3', 'H4'] },
-      { id: 'I', label: 'I', x: 912, y: 386, w: 132, h: 40, seats: ['I1', 'I2', 'I3', 'I4'] },
-      { id: 'J', label: 'J', x: 1052, y: 518, w: 120, h: 40, seats: ['J1', 'J2', 'J3', 'J4'] }
-    ];
-
-    function getParamTo() {
-      const params = new URLSearchParams(window.location.search);
-      return (params.get('to') || '').trim();
-    }
-
-    function applyGreetingAndRsvp() {
-      const nameEl = document.getElementById('greeting-name');
-      const rsvpName = document.getElementById('rsvp-name');
-      const rsvpPax = document.getElementById('rsvp-pax');
-
-      const displayName = guestData.name || getParamTo();
-      if (displayName) {
-        nameEl.textContent = displayName;
-        nameEl.classList.remove('is-blank');
-        rsvpName.value = displayName;
-      } else {
-        nameEl.textContent = 'Guest';
-        nameEl.classList.add('is-blank');
-        rsvpName.value = '';
+      function getParamTo() {
+        const params = new URLSearchParams(window.location.search);
+        return (params.get('to') || '').trim();
       }
-      rsvpPax.value = guestData.pax || '';
-    }
 
-    function showToast(msg, isSuccess) {
-      const toast = document.getElementById('toast');
-      const dot = document.getElementById('toast-dot');
-      const text = document.getElementById('toast-message');
-      text.textContent = msg;
-      dot.className = `w-2 h-2 rounded-full shrink-0 ${isSuccess ? 'bg-emerald-400' : 'bg-orange-400'}`;
-      toast.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
-    }
+      function applyGreetingAndRsvp() {
+        const nameEl = document.getElementById('greeting-name');
+        const rsvpName = document.getElementById('rsvp-name');
+        const rsvpPax = document.getElementById('rsvp-pax');
+        const displayName = guestData.name || getParamTo();
 
-    function renderFloorPlan() {
-      const layer = document.getElementById('zones-layer');
-      layer.innerHTML = '';
-      const q = searchTerm.trim().toLowerCase();
+        if (displayName) {
+          nameEl.textContent = displayName;
+          nameEl.classList.remove('is-blank');
+          rsvpName.value = displayName;
+        } else {
+          nameEl.textContent = 'Guest';
+          nameEl.classList.add('is-blank');
+          rsvpName.value = '';
+        }
+        rsvpPax.value = guestData.pax || '';
+      }
 
-      FLOOR_ZONES.forEach(zone => {
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', zone.x);
-        rect.setAttribute('y', zone.y);
-        rect.setAttribute('width', zone.w);
-        rect.setAttribute('height', zone.h);
-        rect.setAttribute('rx', 10);
-        rect.setAttribute('fill', '#ffffff');
-        rect.setAttribute('stroke', '#1e293b');
-        rect.setAttribute('stroke-width', 1.75);
-        g.appendChild(rect);
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        return el;
+      }
 
-        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        label.setAttribute('x', zone.x + zone.w / 2);
-        label.setAttribute('y', zone.y + 13);
-        label.setAttribute('text-anchor', 'middle');
-        label.setAttribute('font-size', '9.5');
-        label.setAttribute('font-weight', '800');
-        label.setAttribute('fill', '#334155');
-        label.textContent = `Table ${zone.label}`;
-        g.appendChild(label);
+      function showToast(message, type = 'info') {
+        const toast = document.getElementById('toast');
+        const dot = document.getElementById('toast-dot');
+        const msg = document.getElementById('toast-message');
+        msg.textContent = message;
+        if (type === 'success') dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        else if (type === 'orange') dot.className = 'w-2.5 h-2.5 rounded-full bg-orange-400 shrink-0';
+        else dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
 
-        const cols = zone.seats.length;
-        const padX = 6;
-        const gap = 3;
-        const seatW = (zone.w - padX * 2 - gap * (cols - 1)) / cols;
-        const seatY = zone.y + 18;
-        const seatH = zone.h - 23;
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+      }
 
-        zone.seats.forEach((seatId, idx) => {
-          const sx = zone.x + padX + idx * (seatW + gap);
-          const guestName = (seatAssignments[seatId] || '').trim();
-          const isSelected = selectedSeat === seatId;
-          const isMatch = q && (seatId.toLowerCase().includes(q) || guestName.toLowerCase().includes(q));
-          const isActive = isSelected || isMatch;
+      function registerSeat(id, label, zone, zoneName, guest) {
+        seatMap.set(id, { id, label, zone, zoneName, status: guest ? 'assigned' : 'empty', guest: guest || null, el: null });
+      }
 
-          const sg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-          sg.setAttribute('class', `seat-interactive ${q && !isMatch ? 'seat-dimmed' : ''}`);
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQuotes = !inQuotes;
+          else if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ''; }
+          else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+            if (ch === '\r' && next === '\n') i++;
+            row.push(cur.trim());
+            if (row.some((c) => c.length > 0)) rows.push(row);
+            row = [];
+            cur = '';
+          } else cur += ch;
+        }
+        row.push(cur.trim());
+        if (row.some((c) => c.length > 0)) rows.push(row);
+        return rows;
+      }
 
-          const srect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-          srect.setAttribute('x', sx);
-          srect.setAttribute('y', seatY);
-          srect.setAttribute('width', seatW);
-          srect.setAttribute('height', seatH);
-          srect.setAttribute('rx', 4);
-          srect.setAttribute('fill', isActive ? SEAT_STYLE.activeFill : SEAT_STYLE.defaultFill);
-          srect.setAttribute('stroke', isActive ? SEAT_STYLE.activeStroke : SEAT_STYLE.defaultStroke);
-          srect.setAttribute('stroke-width', isActive ? 1.8 : 1);
-          sg.appendChild(srect);
+      function normalizeSeatId(raw) {
+        if (!raw) return null;
+        const match = String(raw).toUpperCase().trim().match(/^([A-J])\s*[-_ ]?\s*0?(\d{1,2})$/);
+        if (!match) return null;
+        return `${match[1]}-${parseInt(match[2], 10)}`;
+      }
 
-          const stxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          stxt.setAttribute('x', sx + seatW / 2);
-          stxt.setAttribute('y', seatY + seatH / 2 + 3);
-          stxt.setAttribute('text-anchor', 'middle');
-          stxt.setAttribute('font-size', '7.5');
-          stxt.setAttribute('font-weight', '800');
-          stxt.setAttribute('fill', isActive ? SEAT_STYLE.textActive : SEAT_STYLE.textDark);
-          stxt.textContent = seatId;
-          sg.appendChild(stxt);
+      async function fetchSheetData(manual = false) {
+        const dot = document.getElementById('sync-dot');
+        const label = document.getElementById('sync-label');
+        const targetName = getParamTo().toLowerCase();
+        dot.className = 'w-2 h-2 rounded-full bg-orange-400 animate-pulse';
+        label.textContent = 'Syncing...';
 
-          sg.addEventListener('click', () => {
-            selectedSeat = seatId;
-            document.getElementById('bottom-title').textContent = `Seat ${seatId}`;
-            document.getElementById('bottom-subtitle').textContent = guestName ? `Assigned to ${guestName}` : 'Available seat';
-            document.getElementById('clear-btn').classList.remove('hidden');
-            renderFloorPlan();
-          });
+        try {
+          const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rows = parseCSV(await res.text());
 
-          g.appendChild(sg);
-        });
+          seatMap.forEach((seat) => { seat.guest = null; seat.status = 'empty'; });
 
-        layer.appendChild(g);
-      });
-    }
+          let assignedCount = 0;
+          rows.forEach((cols) => {
+            const guestName = (cols[0] || '').trim();
+            if (!guestName) return;
+            const pax = (cols[1] || '').trim();
 
-    function setZoom(pct) {
-      currentZoom = Math.max(100, Math.min(240, pct));
-      document.getElementById('map-zoom-container').style.width = `${currentZoom}%`;
-      document.getElementById('zoom-level').textContent = `${currentZoom}%`;
-    }
+            if (targetName && guestName.toLowerCase() === targetName) {
+              guestData = { name: guestName, pax, seat: cols[3] || '' };
+            }
 
-    function loadSheetData() {
-      const targetName = getParamTo().toLowerCase();
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?gid=${SHEET_GID}&tqx=out:json`;
-      const syncDot = document.getElementById('sync-dot');
-      const syncLabel = document.getElementById('sync-label');
-
-      fetch(url)
-        .then(res => res.text())
-        .then(txt => {
-          const jsonStr = txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1);
-          const data = JSON.parse(jsonStr);
-          const rows = (data.table && data.table.rows) || [];
-          const nextAssignments = {};
-          let matchedGuest = null;
-
-          rows.forEach(r => {
-            const c = r.c || [];
-            const name = (c[1] && c[1].v) ? String(c[1].v).trim() : '';
-            const pax = (c[2] && c[2].v !== null && c[2].v !== undefined) ? String(c[2].v).trim() : '';
-            const seatCell = (c[4] && c[4].v) ? String(c[4].v).trim() : '';
-
-            if (seatCell && name) {
-              seatCell.split(',').forEach(s => {
-                const key = s.trim().toUpperCase();
-                if (!key) return;
-                nextAssignments[key] = nextAssignments[key] ? `${nextAssignments[key]}, ${name}` : name;
+            for (let c = 1; c < cols.length; c++) {
+              const cell = (cols[c] || '').trim();
+              if (!cell) continue;
+              cell.split(',').forEach((part) => {
+                const normalized = normalizeSeatId(part);
+                if (normalized && seatMap.has(normalized)) {
+                  const seat = seatMap.get(normalized);
+                  seat.guest = guestName;
+                  seat.status = 'assigned';
+                  assignedCount++;
+                }
               });
             }
-
-            if (targetName && name.toLowerCase() === targetName) {
-              matchedGuest = { name, pax, seat: seatCell };
-            }
           });
 
-          seatAssignments = nextAssignments;
-          if (matchedGuest) {
-            guestData = matchedGuest;
-            if (matchedGuest.seat) {
-              const firstSeat = matchedGuest.seat.split(',')[0].trim().toUpperCase();
-              if (firstSeat) {
-                selectedSeat = firstSeat;
-                document.getElementById('bottom-title').textContent = `Seat ${matchedGuest.seat}`;
-                document.getElementById('bottom-subtitle').textContent = `Assigned to ${matchedGuest.name}`;
-                document.getElementById('clear-btn').classList.remove('hidden');
-              }
-            }
+          if (!selectedSeatId && guestData.seat) {
+            const firstSeat = normalizeSeatId(guestData.seat.split(',')[0]);
+            if (firstSeat && seatMap.has(firstSeat)) selectedSeatId = firstSeat;
           }
+
           applyGreetingAndRsvp();
-          renderFloorPlan();
-          syncDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-          syncLabel.textContent = 'Live';
-        })
-        .catch(() => {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          label.textContent = `Synced (${assignedCount})`;
+          updateSeatVisuals();
+          updateBottomBar();
+          if (manual) showToast(`Synced ${assignedCount} assigned seats`, 'success');
+        } catch (err) {
           applyGreetingAndRsvp();
-          renderFloorPlan();
-          syncDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-          syncLabel.textContent = 'Offline';
-        });
-    }
-
-    document.getElementById('search-input').addEventListener('input', e => {
-      searchTerm = e.target.value;
-      renderFloorPlan();
-    });
-    document.getElementById('zoom-in').addEventListener('click', () => setZoom(currentZoom + 20));
-    document.getElementById('zoom-out').addEventListener('click', () => setZoom(currentZoom - 20));
-    document.getElementById('zoom-fit').addEventListener('click', () => setZoom(100));
-    document.getElementById('refresh-btn').addEventListener('click', () => {
-      showToast('Refreshing seat data...', true);
-      loadSheetData();
-    });
-    document.getElementById('clear-btn').addEventListener('click', () => {
-      selectedSeat = null;
-      searchTerm = '';
-      document.getElementById('search-input').value = '';
-      document.getElementById('bottom-title').textContent = 'Find your assigned seat';
-      document.getElementById('bottom-subtitle').textContent = 'Search your name or tap any seat';
-      document.getElementById('clear-btn').classList.add('hidden');
-      renderFloorPlan();
-    });
-
-    document.getElementById('rsvp-form').addEventListener('submit', async e => {
-      e.preventDefault();
-      const msgEl = document.getElementById('rsvp-msg');
-      const btn = document.getElementById('rsvp-submit');
-      const payload = {
-        name: document.getElementById('rsvp-name').value.trim(),
-        status: document.getElementById('rsvp-status').value,
-        pax: document.getElementById('rsvp-pax').value.trim(),
-        notes: document.getElementById('rsvp-notes').value.trim()
-      };
-
-      if (!payload.name) {
-        msgEl.textContent = 'Guest name not found from invite link.';
-        return;
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          label.textContent = 'Offline';
+          if (manual) showToast('Could not reach Google Sheet.', 'orange');
+        }
       }
 
-      btn.disabled = true;
-      btn.textContent = 'Submitting...';
-
-      try {
-        await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        msgEl.textContent = 'Thank you! Your RSVP has been recorded.';
-        showToast('RSVP saved', true);
-      } catch (err) {
-        msgEl.textContent = 'Could not save RSVP. Please try again.';
-        showToast('RSVP failed', false);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Submit RSVP';
+      function drawUnavailableSeat(parent, x, y, w = 22, h = 22, rotate = 0) {
+        const attrs = {
+          x, y, width: w, height: h, rx: 6,
+          fill: '#e2e8f0', stroke: '#94a3b8', 'stroke-width': 1.3,
+          'stroke-dasharray': '3 2', 'pointer-events': 'none'
+        };
+        if (rotate !== 0) attrs.transform = `rotate(${rotate} ${x + w / 2} ${y + h / 2})`;
+        parent.appendChild(svgEl('rect', attrs));
       }
-    });
 
-    applyGreetingAndRsvp();
-    renderFloorPlan();
-    loadSheetData();
+      function drawInteractiveSeat(parent, seatId, x, y, size = 22) {
+        const seat = seatMap.get(seatId);
+        if (!seat) return;
+        const g = svgEl('g', { class: 'seat-interactive', 'data-seat-id': seatId, 'data-zone': seat.zone });
+        const rect = svgEl('rect', { x, y, width: size, height: size, rx: 6, fill: '#f3dc9a', stroke: '#d4b86a', 'stroke-width': 1.2 });
+        const text = svgEl('text', {
+          x: x + size / 2, y: y + size / 2 + 3.5, 'text-anchor': 'middle',
+          'font-size': '9.5', 'font-weight': '700', fill: '#5c4813', 'pointer-events': 'none'
+        });
+        text.textContent = seatId.split('-')[1];
+        g.appendChild(rect);
+        g.appendChild(text);
+        g.addEventListener('click', () => {
+          selectedSeatId = selectedSeatId === seatId ? null : seatId;
+          updateSeatVisuals();
+          updateBottomBar();
+        });
+        seat.el = g;
+        seat.rectEl = rect;
+        seat.textEl = text;
+        parent.appendChild(g);
+      }
+
+      function updateSeatVisuals() {
+        const q = searchQuery.trim().toLowerCase();
+        let firstMatchId = null;
+
+        seatMap.forEach((seat) => {
+          if (!seat.el) return;
+          const isMatch = q.length > 0 && (
+            seat.id.toLowerCase().includes(q) ||
+            (seat.guest && seat.guest.toLowerCase().includes(q))
+          );
+          if (isMatch && !firstMatchId) firstMatchId = seat.id;
+          const isSelected = seat.id === selectedSeatId || isMatch;
+
+          if (isSelected) {
+            seat.rectEl.setAttribute('fill', '#10b981');
+            seat.rectEl.setAttribute('stroke', '#059669');
+            seat.textEl.setAttribute('fill', '#ffffff');
+          } else {
+            seat.rectEl.setAttribute('fill', '#f3dc9a');
+            seat.rectEl.setAttribute('stroke', '#d4b86a');
+            seat.textEl.setAttribute('fill', '#5c4813');
+          }
+
+          seat.el.classList.toggle('seat-dimmed', q.length > 0 && !isMatch);
+        });
+
+        updateBottomBar(q.length > 0 && firstMatchId ? seatMap.get(firstMatchId) : null);
+      }
+
+      function updateBottomBar(overrideSeat = null) {
+        const title = document.getElementById('bottom-title');
+        const subtitle = document.getElementById('bottom-subtitle');
+        const clearBtn = document.getElementById('clear-btn');
+        const icon = document.getElementById('bottom-icon');
+        const targetSeat = overrideSeat || (selectedSeatId ? seatMap.get(selectedSeatId) : null);
+
+        if (!targetSeat) {
+          title.textContent = 'Find your assigned seat';
+          subtitle.textContent = 'Search your name or tap any seat to see who sits there';
+          clearBtn.classList.add('hidden');
+          icon.className = 'w-8 h-8 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center shrink-0';
+          return;
+        }
+
+        title.textContent = targetSeat.guest ? `${targetSeat.guest} — Seat ${targetSeat.id}` : `Seat ${targetSeat.id}`;
+        subtitle.textContent = targetSeat.guest
+          ? `Table ${targetSeat.id.split('-')[0]} • ${targetSeat.zoneName}`
+          : `No guest assigned yet • ${targetSeat.zoneName}`;
+        clearBtn.classList.remove('hidden');
+        icon.className = 'w-8 h-8 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm';
+      }
+
+      function renderHorizontalTable(parent, prefix, tableLabel, x, y, topCount, seatSize = 22, gap = 6) {
+        const tableW = topCount * seatSize + (topCount - 1) * gap + 12;
+        const tableH = 30;
+        const tableY = y + seatSize + 6;
+
+        parent.appendChild(svgEl('rect', { x, y: tableY, width: tableW, height: tableH, rx: 8, fill: '#ffffff', stroke: '#1e293b', 'stroke-width': 2, filter: 'url(#softShadow)' }));
+        const lbl = svgEl('text', { x: x + tableW / 2, y: tableY + tableH / 2 + 3.5, 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '800', fill: '#1e293b' });
+        lbl.textContent = tableLabel;
+        parent.appendChild(lbl);
+
+        for (let i = 0; i < topCount; i++) drawInteractiveSeat(parent, `${prefix}-${i + 1}`, x + 6 + i * (seatSize + gap), y, seatSize);
+        for (let i = 0; i < topCount; i++) drawInteractiveSeat(parent, `${prefix}-${topCount + i + 1}`, x + 6 + i * (seatSize + gap), tableY + tableH + 6, seatSize);
+      }
+
+      function renderVerticalTable(parent, prefix, tableLabel, x, y, hasTop, hasBottom, seatSize = 22, gap = 7, seatOffset = 0) {
+        const tableW = 34;
+        const tableH = 3 * seatSize + 2 * gap + 10;
+        const tableX = x + seatSize + 6;
+        const tableY = y + (hasTop ? seatSize + 6 : 0);
+        const bottomGap = prefix === 'A' && seatOffset > 0 ? 4 : 6;
+
+        parent.appendChild(svgEl('rect', { x: tableX, y: tableY, width: tableW, height: tableH, rx: 8, fill: '#ffffff', stroke: '#1e293b', 'stroke-width': 2, filter: 'url(#softShadow)' }));
+        const lbl = svgEl('text', { x: tableX + tableW / 2, y: tableY + tableH / 2 + 3.5, 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '800', fill: '#1e293b' });
+        lbl.textContent = tableLabel;
+        parent.appendChild(lbl);
+
+        for (let i = 0; i < 3; i++) drawInteractiveSeat(parent, `${prefix}-${seatOffset + i + 1}`, x, tableY + 5 + i * (seatSize + gap), seatSize);
+        for (let i = 0; i < 3; i++) drawInteractiveSeat(parent, `${prefix}-${seatOffset + i + 4}`, tableX + tableW + 6, tableY + 5 + i * (seatSize + gap), seatSize);
+        let nextIdx = seatOffset + 7;
+        if (hasTop) { drawInteractiveSeat(parent, `${prefix}-${nextIdx}`, tableX + (tableW - seatSize) / 2, y, seatSize); nextIdx++; }
+        if (hasBottom) drawInteractiveSeat(parent, `${prefix}-${nextIdx}`, tableX + (tableW - seatSize) / 2, tableY + tableH + bottomGap, seatSize);
+      }
+
+      function seedEmptySeats() {
+        for (let i = 1; i <= 10; i++) registerSeat(`H-${i}`, `H-${i}`, 'upper', 'Upper Gallery', null);
+        for (let i = 1; i <= 6; i++) registerSeat(`G-${i}`, `G-${i}`, 'upper', 'Upper Gallery', null);
+        for (let i = 1; i <= 12; i++) registerSeat(`B-${i}`, `B-${i}`, 'upper', 'Upper Gallery', null);
+        for (let i = 1; i <= 6; i++) registerSeat(`I-${i}`, `I-${i}`, 'dining-left', 'Main Dining Left', null);
+        for (let i = 1; i <= 6; i++) registerSeat(`J-${i}`, `J-${i}`, 'dining-left', 'Main Dining Left', null);
+        for (let i = 1; i <= 8; i++) registerSeat(`F-${i}`, `F-${i}`, 'dining-center', 'Main Dining Center', null);
+        for (let i = 1; i <= 8; i++) registerSeat(`E-${i}`, `E-${i}`, 'dining-center', 'Main Dining Center', null);
+        for (let i = 1; i <= 14; i++) registerSeat(`A-${i}`, `A-${i}`, 'dining-right', 'Main Dining Right', null);
+        for (let i = 1; i <= 10; i++) registerSeat(`C-${i}`, `C-${i}`, 'lower', 'Lower Gallery', null);
+      }
+
+      function renderFloorPlan() {
+        const unavailLayer = document.getElementById('unavailable-seats-layer');
+        const zonesLayer = document.getElementById('zones-layer');
+        unavailLayer.innerHTML = '';
+        zonesLayer.innerHTML = '';
+
+        for (let i = 0; i < 5; i++) {
+          drawUnavailableSeat(unavailLayer, 56, 134 + i * 33, 22, 22);
+          drawUnavailableSeat(unavailLayer, 132, 134 + i * 33, 22, 22);
+          drawUnavailableSeat(unavailLayer, 226, 134 + i * 33, 22, 22);
+          drawUnavailableSeat(unavailLayer, 302, 134 + i * 33, 22, 22);
+        }
+
+        [
+          { x: 1068, y: 186, r: -16 }, { x: 1074, y: 218, r: -10 }, { x: 1077, y: 250, r: -4 },
+          { x: 1077, y: 282, r: 4 }, { x: 1074, y: 314, r: 10 }, { x: 1068, y: 346, r: 16 }
+        ].forEach((p) => drawUnavailableSeat(unavailLayer, p.x, p.y, 20, 20, p.r));
+
+        const gUpper = svgEl('g', { 'data-zone-group': 'upper' });
+        renderHorizontalTable(gUpper, 'H', 'H', 626, 36, 5, 22, 6);
+        renderHorizontalTable(gUpper, 'G', 'G', 812, 36, 3, 22, 6);
+        renderHorizontalTable(gUpper, 'B', 'B', 960, 36, 6, 22, 6);
+        zonesLayer.appendChild(gUpper);
+
+        const gLeft = svgEl('g', { 'data-zone-group': 'dining-left' });
+        renderVerticalTable(gLeft, 'I', 'I', 538, 186, false, false, 22, 6);
+        renderVerticalTable(gLeft, 'J', 'J', 538, 286, false, false, 22, 6);
+        zonesLayer.appendChild(gLeft);
+
+        const gCenter = svgEl('g', { 'data-zone-group': 'dining-center' });
+        renderVerticalTable(gCenter, 'F', 'F', 688, 206, true, true, 22, 6);
+        renderVerticalTable(gCenter, 'E', 'E', 792, 206, true, true, 22, 6);
+        zonesLayer.appendChild(gCenter);
+
+        const gRight = svgEl('g', { 'data-zone-group': 'dining-right' });
+        renderVerticalTable(gRight, 'A', 'A', 936, 162, true, false, 19, 4, 0);
+        renderVerticalTable(gRight, 'A', 'A', 936, 268, false, true, 19, 4, 7);
+        zonesLayer.appendChild(gRight);
+
+        const gLower = svgEl('g', { 'data-zone-group': 'lower' });
+        renderHorizontalTable(gLower, 'C', 'C', 934, 398, 5, 18, 6);
+        zonesLayer.appendChild(gLower);
+      }
+
+      function applyZoom(newZoom) {
+        zoomPercent = Math.max(60, Math.min(200, newZoom));
+        document.getElementById('zoom-level').textContent = `${zoomPercent}%`;
+        document.getElementById('map-zoom-container').style.width = `${zoomPercent}%`;
+      }
+
+      function setDefaultScrollView() {
+        const mapScroll = document.querySelector('.map-scroll');
+        const zoomContainer = document.getElementById('map-zoom-container');
+        if (!mapScroll || !zoomContainer) return;
+        mapScroll.scrollLeft = Math.max(0, zoomContainer.scrollWidth * 0.245);
+        mapScroll.scrollTop = 0;
+      }
+
+      document.getElementById('search-input').addEventListener('input', (e) => { searchQuery = e.target.value; updateSeatVisuals(); });
+      document.getElementById('clear-btn').addEventListener('click', () => { selectedSeatId = null; searchQuery = ''; document.getElementById('search-input').value = ''; updateSeatVisuals(); });
+      document.getElementById('refresh-btn').addEventListener('click', () => fetchSheetData(true));
+      document.getElementById('zoom-in').addEventListener('click', () => applyZoom(zoomPercent + 15));
+      document.getElementById('zoom-out').addEventListener('click', () => applyZoom(zoomPercent - 15));
+      document.getElementById('zoom-fit').addEventListener('click', () => applyZoom(100));
+
+      document.getElementById('rsvp-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msgEl = document.getElementById('rsvp-msg');
+        const btn = document.getElementById('rsvp-submit');
+        const payload = {
+          name: document.getElementById('rsvp-name').value.trim(),
+          status: document.getElementById('rsvp-status').value,
+          pax: document.getElementById('rsvp-pax').value.trim(),
+          notes: document.getElementById('rsvp-notes').value.trim()
+        };
+        if (!payload.name) { msgEl.textContent = 'Guest name not found from invite link.'; return; }
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          msgEl.textContent = 'Thank you! Your RSVP has been recorded.';
+          showToast('RSVP saved', 'success');
+        } catch (err) {
+          msgEl.textContent = 'Could not save RSVP. Please try again.';
+          showToast('RSVP failed', 'orange');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Submit RSVP';
+        }
+      });
+
+      applyGreetingAndRsvp();
+      seedEmptySeats();
+      renderFloorPlan();
+      updateBottomBar();
+      requestAnimationFrame(() => requestAnimationFrame(setDefaultScrollView));
+      fetchSheetData(false);
+      setInterval(() => fetchSheetData(false), 30000);
+    })();
   </script>
 </body>
 </html>
