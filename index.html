@@ -78,13 +78,13 @@
       display: block;
     }
 
-/* Button overlay for Section 2 ("Open") — image button, moved lower */
+/* Button overlay for Section 2 ("Open") — keep vertical position, scale up */
 .btn-open-overlay {
   position: absolute;
   left: 50%;
-  top: 150%; /* Lower than before (was 72%); tweak % if needed */
+  top: 84%;
   transform: translate(-50%, -50%);
-  width: clamp(130px, 36vw, 230px);
+  width: clamp(220px, 64vw, 420px);
   padding: 0;
   border: 0;
   background: transparent;
@@ -101,13 +101,13 @@
   transform: translate(-50%, -50%) scale(0.96);
 }
 
-/* Button overlay for Section 4 ("Temoean Restaurant") — image button, moved higher */
+/* Button overlay for Section 4 ("Temoean Restaurant") — bigger and higher */
 .btn-maps-overlay {
   position: absolute;
   left: 50%;
-  top: 52%; /* Higher than before (was 66%); tweak % to match the GIF */
+  top: 34%; /* Moved up from 52% */
   transform: translate(-50%, -50%);
-  width: clamp(180px, 52vw, 320px);
+  width: clamp(280px, 78vw, 540px);
   padding: 0;
   border: 0;
   background: transparent;
