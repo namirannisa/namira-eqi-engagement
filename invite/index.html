@@ -11,6 +11,20 @@
   <!-- iOS / Safari home screen icon -->
   <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1q-7HSRJQ2YCC_hRdIo-_RY9qfP6YNH4Z" />
 
+  <!-- Link preview (Open Graph) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://therattantouille.site/invite/" />
+  <meta property="og:title" content="Namira &amp; Eqi — Engagement Invitation" />
+  <meta property="og:description" content="Join us for our engagement celebration at Temoean Bogor." />
+  <meta property="og:image" content="https://lh3.googleusercontent.com/d/1q-7HSRJQ2YCC_hRdIo-_RY9qfP6YNH4Z" />
+  <meta property="og:image:alt" content="Namira &amp; Eqi Engagement Invitation" />
+
+  <!-- Twitter / X link preview -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Namira &amp; Eqi — Engagement Invitation" />
+  <meta name="twitter:description" content="Join us for our engagement celebration at Temoean Bogor." />
+  <meta name="twitter:image" content="https://lh3.googleusercontent.com/d/1q-7HSRJQ2YCC_hRdIo-_RY9qfP6YNH4Z" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -157,9 +171,9 @@
     }
     .seating-hint-badge {
       position: absolute;
-      top: 30%;   /* nudged up slightly for the bigger size */
-      right: -18%;  /* adjust left/right as needed */
-      width: clamp(240px, 64vw, 440px); /* 100% bigger than before */
+      top: 30%;
+      right: -18%;
+      width: clamp(240px, 64vw, 440px);
       height: auto;
       z-index: 40;
       pointer-events: none;
@@ -169,30 +183,27 @@
       opacity: 0;
       transform: scale(0.92);
     }
-.seating-bottom-badge {
-  position: absolute;
-  bottom: -10%; /* nudged slightly down to keep room under the white box */
-  left: 50%;
-  transform: translateX(-50%);
-  width: clamp(385px, 119vw, 910px); /* 75% bigger than clamp(220px, 68vw, 520px) */
-  height: auto;
-  z-index: 40;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.seating-bottom-badge.is-hidden {
-  opacity: 0;
-  transform: translateX(-50%) scale(0.92);
-}
-
-
-    
+    .seating-bottom-badge {
+      position: absolute;
+      bottom: -10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(385px, 119vw, 910px);
+      height: auto;
+      z-index: 40;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .seating-bottom-badge.is-hidden {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.92);
+    }
     .seating-white-box {
       position: absolute;
       top: 39%;
       left: 8%;
       right: 8%;
-      bottom: 9%; /* raised from 6% so the bottom text isn't clipped */
+      bottom: 9%;
       display: flex;
       flex-direction: column;
       background: #f8fafc;
@@ -269,6 +280,42 @@
       width: 100%;
       max-width: 520px;
     }
+
+    /* Floating Music Player Button */
+    .music-toggle-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      border: 0;
+      border-radius: 9999px;
+      background: transparent;
+      cursor: pointer;
+      z-index: 9999;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      transition: transform 0.15s ease;
+    }
+    .music-toggle-btn:active {
+      transform: scale(0.94);
+    }
+    .music-toggle-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9999px;
+      display: block;
+      animation: spinSlow 6s linear infinite;
+      animation-play-state: paused;
+    }
+    .music-toggle-btn.is-playing img {
+      animation-play-state: running;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 <body>
@@ -276,7 +323,7 @@
   <section id="greeting-section" class="greeting-hero">
     <div class="greeting-box">
       <span class="greeting-hi">Hi,</span>
-      <span id="greeting-name" class="greeting-name is-blank">Guest</span>
+      <span id="greeting-name" class="greeting-name is-blank">Guest!</span>
     </div>
   </section>
 
@@ -341,7 +388,6 @@
       class="seating-bg-img"
     />
 
-    <!-- Paste / move the badge here (outside .seating-white-box so it isn't clipped) -->
     <img
       id="seating-hint-badge"
       src="https://lh3.googleusercontent.com/d/1wBV-VflOVQfIfnE3EwqPwedXXFGkv4d9"
@@ -349,13 +395,12 @@
       class="seating-hint-badge"
     />
 
-        <img
+    <img
       id="seating-bottom-badge"
       src="https://lh3.googleusercontent.com/d/1smI_kYVmpD_UQgpr8OnOpJgffcXNi-V7"
       alt="Seating guide"
       class="seating-bottom-badge"
     />
-
 
     <div class="seating-white-box text-slate-900">
       <div class="seating-app-wrapper">
@@ -574,6 +619,23 @@
     </div>
   </section>
 
+  <!-- Background Music Player -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="https://drive.google.com/uc?export=download&id=1KxiEPQ3wNGRNqPt8OlJdTkivzITg3jde" type="audio/mpeg" />
+  </audio>
+
+  <button
+    id="music-toggle"
+    type="button"
+    class="music-toggle-btn"
+    aria-label="Play or pause background music"
+  >
+    <img
+      src="https://lh3.googleusercontent.com/d/1qzSlAsKbO9Ky4tw4ZPd_Ollpv-R-S2KQ"
+      alt="Music play pause"
+    />
+  </button>
+
   <script>
     (function () {
       const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -604,7 +666,6 @@
         if (badge) badge.classList.toggle('is-hidden', hasSearchText);
         if (bottomBadge) bottomBadge.classList.toggle('is-hidden', !hasSearchText);
       }
-
 
       function applyGreetingAndRsvp() {
         const nameEl = document.getElementById('greeting-name');
@@ -1058,6 +1119,79 @@
           btn.textContent = 'Submit RSVP';
         }
       });
+
+      // Background Music Toggle + Start on First Interaction
+      const bgMusic = document.getElementById('bg-music');
+      const musicBtn = document.getElementById('music-toggle');
+
+      if (bgMusic && musicBtn) {
+        let userManuallyPaused = false;
+        let autoStarted = false;
+
+        const setPlayingState = (playing) => {
+          musicBtn.classList.toggle('is-playing', playing);
+        };
+
+        const tryStartMusic = () => {
+          if (userManuallyPaused || !bgMusic.paused) return;
+          bgMusic.play()
+            .then(() => {
+              autoStarted = true;
+              setPlayingState(true);
+              cleanupAutoStartListeners();
+            })
+            .catch(() => {});
+        };
+
+        const onFirstInteraction = (e) => {
+          if (musicBtn.contains(e.target)) return;
+          if (!autoStarted && !userManuallyPaused) {
+            tryStartMusic();
+          }
+        };
+
+        const cleanupAutoStartListeners = () => {
+          window.removeEventListener('pointerdown', onFirstInteraction);
+          window.removeEventListener('touchstart', onFirstInteraction);
+          window.removeEventListener('scroll', onFirstInteraction);
+          window.removeEventListener('keydown', onFirstInteraction);
+        };
+
+        const openBtn = document.querySelector('.btn-open-overlay');
+        if (openBtn) {
+          openBtn.addEventListener('click', () => {
+            userManuallyPaused = false;
+            tryStartMusic();
+          });
+        }
+
+        window.addEventListener('pointerdown', onFirstInteraction, { passive: true });
+        window.addEventListener('touchstart', onFirstInteraction, { passive: true });
+        window.addEventListener('scroll', onFirstInteraction, { passive: true });
+        window.addEventListener('keydown', onFirstInteraction, { passive: true });
+
+        musicBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          try {
+            if (bgMusic.paused) {
+              userManuallyPaused = false;
+              await bgMusic.play();
+              autoStarted = true;
+              setPlayingState(true);
+              cleanupAutoStartListeners();
+            } else {
+              userManuallyPaused = true;
+              bgMusic.pause();
+              setPlayingState(false);
+            }
+          } catch (err) {
+            setPlayingState(false);
+          }
+        });
+
+        bgMusic.addEventListener('play', () => setPlayingState(true));
+        bgMusic.addEventListener('pause', () => setPlayingState(false));
+      }
 
       const initialTo = getParamTo();
       if (initialTo) {
