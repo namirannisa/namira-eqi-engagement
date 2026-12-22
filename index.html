@@ -78,67 +78,52 @@
       display: block;
     }
 
-    /* Button overlay for Section 2 ("Open") */
-    .btn-open-overlay {
-      position: absolute;
-      left: 50%;
-      top: 72%; /* Adjust % if needed to align with your GIF */
-      transform: translate(-50%, -50%);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: clamp(0.6rem, 2vw, 0.9rem) clamp(1.8rem, 6vw, 3rem);
-      border-radius: 9999px;
-      background: #5d6e47;
-      color: #f8f6e9;
-      font-size: clamp(0.9rem, 2.8vw, 1.15rem);
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      border: 2px solid #f8f6e9;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-      line-height: 1;
-      cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-    .btn-open-overlay:hover {
-      background: #4b5a39;
-    }
-    .btn-open-overlay:active {
-      transform: translate(-50%, -50%) scale(0.96);
-    }
+/* Button overlay for Section 2 ("Open") — image button, moved lower */
+.btn-open-overlay {
+  position: absolute;
+  left: 50%;
+  top: 84%; /* Lower than before (was 72%); tweak % if needed */
+  transform: translate(-50%, -50%);
+  width: clamp(130px, 36vw, 230px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.btn-open-overlay img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.btn-open-overlay:active {
+  transform: translate(-50%, -50%) scale(0.96);
+}
 
-    /* Button overlay for Section 4 ("Temoean Restaurant") */
-    .btn-maps-overlay {
-      position: absolute;
-      left: 50%;
-      top: 66%; /* Adjust % to sit right over the button in the GIF */
-      transform: translate(-50%, -50%);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      padding: clamp(0.55rem, 1.8vw, 0.85rem) clamp(1.3rem, 4.5vw, 2.2rem);
-      border-radius: 9999px;
-      background: #f3dc9a;
-      color: #3d300d;
-      font-size: clamp(0.82rem, 2.4vw, 1.05rem);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      text-decoration: none;
-      border: 2px solid #d4b86a;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-      line-height: 1;
-      white-space: nowrap;
-      transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-    .btn-maps-overlay:hover {
-      background: #ecd07e;
-    }
-    .btn-maps-overlay:active {
-      transform: translate(-50%, -50%) scale(0.96);
-    }
+/* Button overlay for Section 4 ("Temoean Restaurant") — image button, moved higher */
+.btn-maps-overlay {
+  position: absolute;
+  left: 50%;
+  top: 52%; /* Higher than before (was 66%); tweak % to match the GIF */
+  transform: translate(-50%, -50%);
+  width: clamp(180px, 52vw, 320px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 0;
+  display: block;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+.btn-maps-overlay img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.btn-maps-overlay:active {
+  transform: translate(-50%, -50%) scale(0.96);
+}
 
     /* 6. Seating Section */
     .seating-bg-section {
@@ -247,19 +232,24 @@
     </div>
   </section>
 
-  <!-- 2. GIF 1 + "OPEN" BUTTON -->
-  <section id="gif-section-2" class="media-section">
+<!-- 2. GIF 1 + "OPEN" IMAGE BUTTON -->
+<section id="gif-section-2" class="media-section">
+  <img
+    src="https://lh3.googleusercontent.com/d/1Nj1EJqUJB-Nv_e5hnavVx7UBm6U2Ct5Q"
+    alt="Opening invitation"
+  />
+  <button
+    type="button"
+    class="btn-open-overlay"
+    aria-label="Open invitation"
+    onclick="document.getElementById('gif-section-3').scrollIntoView({ behavior: 'smooth' })">
     <img
-      src="https://lh3.googleusercontent.com/d/1Nj1EJqUJB-Nv_e5hnavVx7UBm6U2Ct5Q"
-      alt="Opening invitation"
+      src="https://lh3.googleusercontent.com/d/1ypzBGNeAzZuGXlsW8F9uklRQCcpN55Lk"
+      alt="Open"
     />
-    <button
-      type="button"
-      class="btn-open-overlay"
-      onclick="document.getElementById('gif-section-3').scrollIntoView({ behavior: 'smooth' })">
-      Open
-    </button>
-  </section>
+  </button>
+</section>
+
 
   <!-- 3. GIF 2 -->
   <section id="gif-section-3" class="media-section">
@@ -269,21 +259,25 @@
     />
   </section>
 
-  <!-- 4. GIF 3 + "TEMOEAN RESTAURANT" BUTTON -->
-  <section id="gif-section-4" class="media-section">
+<!-- 4. GIF 3 + "TEMOEAN RESTAURANT" IMAGE BUTTON -->
+<section id="gif-section-4" class="media-section">
+  <img
+    src="https://lh3.googleusercontent.com/d/1tYUm40ymtFE1DL0FvXjzCidRdOjSR_XO"
+    alt="Event location"
+  />
+  <a
+    href="https://maps.app.goo.gl/2BF8NjygW8huEvuj6"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Temoean Restaurant location on Google Maps"
+    class="btn-maps-overlay">
     <img
-      src="https://lh3.googleusercontent.com/d/1tYUm40ymtFE1DL0FvXjzCidRdOjSR_XO"
-      alt="Event location"
+      src="https://lh3.googleusercontent.com/d/13wkb-BQJqHCXfo3r0-G8bcuZsrpSM0Dx"
+      alt="Temoean Restaurant"
     />
-    <a
-      href="https://maps.app.goo.gl/2BF8NjygW8huEvuj6"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="btn-maps-overlay">
-      <span>&#128205;</span>
-      <span>Temoean Restaurant</span>
-    </a>
-  </section>
+  </a>
+</section>
+
 
   <!-- 5. GIF 4 -->
   <section id="gif-section-5" class="media-section">
