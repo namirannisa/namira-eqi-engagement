@@ -145,34 +145,34 @@
       width: 100%;
       height: 100%;
     }
-    .seating-hint-badge {
-      position: absolute;
-      top: 6px;
-      right: 8px;
-      width: clamp(78px, 20vw, 132px);
-      height: auto;
-      z-index: 40;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
+.seating-hint-badge {
+  position: absolute;
+  top: 34%;   /* lower % = higher up */
+  right: 2%;  /* lower % = further right */
+  width: clamp(120px, 32vw, 220px);
+  height: auto;
+  z-index: 40;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
     .seating-hint-badge.is-hidden {
       opacity: 0;
       transform: scale(0.92);
     }
-    .seating-white-box {
-      position: absolute;
-      top: 39%;
-      left: 8%;
-      right: 8%;
-      bottom: 6%;
-      display: flex;
-      flex-direction: column;
-      background: #f8fafc;
-      border-bottom-left-radius: 10px;
-      border-bottom-right-radius: 10px;
-      overflow: hidden;
-      line-height: 1.4;
-    }
+.seating-white-box {
+  position: absolute;
+  top: 39%;
+  left: 8%;
+  right: 8%;
+  bottom: 9%; /* raised from 6% so the bottom text isn't clipped */
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  overflow: hidden;
+  line-height: 1.4;
+}
 
     .seat-interactive {
       cursor: pointer;
@@ -306,21 +306,23 @@
   </section>
 
   <!-- 6. SEATING SECTION -->
-  <section id="seating-section" class="seating-bg-section">
+ <section id="seating-section" class="seating-bg-section">
     <img
       src="https://lh3.googleusercontent.com/d/10Eniz5qhvc5Ee5ehm5dEPk0mEdAEmjax"
       alt="Seating background"
       class="seating-bg-img"
     />
 
+    <!-- Paste / move the badge here (outside .seating-white-box so it isn't clipped) -->
+    <img
+      id="seating-hint-badge"
+      src="https://lh3.googleusercontent.com/d/1wBV-VflOVQfIfnE3EwqPwedXXFGkv4d9"
+      alt="Search your name"
+      class="seating-hint-badge"
+    />
+
     <div class="seating-white-box text-slate-900">
       <div class="seating-app-wrapper">
-        <img
-          id="seating-hint-badge"
-          src="https://lh3.googleusercontent.com/d/1wBV-VflOVQfIfnE3EwqPwedXXFGkv4d9"
-          alt="Search your name"
-          class="seating-hint-badge"
-        />
 
         <div id="toast" class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2 max-w-[92%] text-center toast-animate">
           <span id="toast-dot" class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
@@ -960,7 +962,11 @@
       updateSeatVisuals();
       updateBottomBar();
       window.addEventListener('load', () => setDefaultScrollView(true));
-      document.getElementById('seating-bg-img').addEventListener('load', () => setDefaultScrollView(false));
+     const seatingBgImg = document.querySelector('.seating-bg-img');
+if (seatingBgImg) {
+  seatingBgImg.addEventListener('load', () => setDefaultScrollView(false));
+}
+
       requestAnimationFrame(() => requestAnimationFrame(() => setDefaultScrollView(true)));
       fetchSheetData(false);
       setInterval(() => fetchSheetData(false), 30000);
