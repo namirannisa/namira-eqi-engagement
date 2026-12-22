@@ -140,44 +140,42 @@
       height: auto;
       display: block;
     }
-.seating-app-wrapper {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.seating-hint-badge {
-  position: absolute;
-  top: 28%;   /* nudged up slightly for the bigger size */
-  right: -20%;  /* adjust left/right as needed */
-  width: clamp(240px, 64vw, 440px); /* 100% bigger than before */
-  height: auto;
-  z-index: 40;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
+    .seating-app-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .seating-hint-badge {
+      position: absolute;
+      top: 30%;   /* nudged up slightly for the bigger size */
+      right: -18%;  /* adjust left/right as needed */
+      width: clamp(240px, 64vw, 440px); /* 100% bigger than before */
+      height: auto;
+      z-index: 40;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
     .seating-hint-badge.is-hidden {
       opacity: 0;
       transform: scale(0.92);
     }
-.seating-white-box {
-  position: absolute;
-  top: 39%;
-  left: 8%;
-  right: 8%;
-  bottom: 9%; /* raised from 6% so the bottom text isn't clipped */
-  display: flex;
-  flex-direction: column;
-  background: #f8fafc;
-  border-bottom-left-radius: 10px;
-  border-bottom-right-radius: 10px;
-  overflow: hidden;
-  line-height: 1.4;
-}
+    .seating-white-box {
+      position: absolute;
+      top: 39%;
+      left: 8%;
+      right: 8%;
+      bottom: 9%; /* raised from 6% so the bottom text isn't clipped */
+      display: flex;
+      flex-direction: column;
+      background: #f8fafc;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      overflow: hidden;
+      line-height: 1.4;
+    }
 
     .seat-interactive {
       cursor: pointer;
@@ -311,7 +309,7 @@
   </section>
 
   <!-- 6. SEATING SECTION -->
- <section id="seating-section" class="seating-bg-section">
+  <section id="seating-section" class="seating-bg-section">
     <img
       src="https://lh3.googleusercontent.com/d/10Eniz5qhvc5Ee5ehm5dEPk0mEdAEmjax"
       alt="Seating background"
@@ -611,7 +609,27 @@
       }
 
       function registerSeat(id, label, zone, zoneName, guest) {
-        seatMap.set(id, { id, label, zone, zoneName, status: guest ? 'assigned' : 'empty', guest: guest || null, el: null });
+        seatMap.set(id, {
+          id,
+          label,
+          zone,
+          zoneName,
+          status: guest ? 'assigned' : 'empty',
+          guest: guest || null,
+          guests: guest ? [guest] : [],
+          el: null,
+          rectEl: null,
+          textEl: null
+        });
+      }
+
+      function formatSeatList(seats) {
+        return seats.map((s) => s.id).join(', ');
+      }
+
+      function formatZoneList(seats) {
+        const uniqueZones = [...new Set(seats.map((s) => `Table ${s.id.split('-')[0]} • ${s.zoneName}`))];
+        return uniqueZones.join(' | ');
       }
 
       function parseCSV(text) {
@@ -648,7 +666,9 @@
       async function fetchSheetData(manual = false) {
         const dot = document.getElementById('sync-dot');
         const label = document.getElementById('sync-label');
+        const searchInput = document.getElementById('search-input');
         const targetName = getParamTo().toLowerCase();
+
         dot.className = 'w-2 h-2 rounded-full bg-orange-400 animate-pulse';
         label.textContent = 'Syncing...';
 
@@ -657,15 +677,22 @@
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const rows = parseCSV(await res.text());
 
-          seatMap.forEach((seat) => { seat.guest = null; seat.status = 'empty'; });
+          seatMap.forEach((seat) => {
+            seat.guest = null;
+            seat.guests = [];
+            seat.status = 'empty';
+          });
 
           let assignedCount = 0;
+          const matchedParamSeats = [];
+
           rows.forEach((cols) => {
             const guestName = (cols[0] || '').trim();
             if (!guestName) return;
             const pax = (cols[1] || '').trim();
 
-            if (targetName && guestName.toLowerCase() === targetName) {
+            const isParamGuest = targetName && guestName.toLowerCase() === targetName;
+            if (isParamGuest) {
               guestData = { name: guestName, pax, seat: cols[3] || '' };
             }
 
@@ -676,15 +703,29 @@
                 const normalized = normalizeSeatId(part);
                 if (normalized && seatMap.has(normalized)) {
                   const seat = seatMap.get(normalized);
-                  seat.guest = guestName;
+                  if (!seat.guests.includes(guestName)) {
+                    seat.guests.push(guestName);
+                  }
+                  seat.guest = seat.guests.join(', ');
                   seat.status = 'assigned';
                   assignedCount++;
+                  if (isParamGuest && !matchedParamSeats.includes(normalized)) {
+                    matchedParamSeats.push(normalized);
+                  }
                 }
               });
             }
           });
 
-          if (!selectedSeatId && guestData.seat) {
+          if (searchInput && !searchInput.dataset.userEdited && targetName) {
+            searchInput.value = guestData.name || getParamTo();
+            searchQuery = searchInput.value;
+            updateHintBadge();
+          }
+
+          if (!selectedSeatId && matchedParamSeats.length > 0) {
+            selectedSeatId = matchedParamSeats[0];
+          } else if (!selectedSeatId && guestData.seat) {
             const firstSeat = normalizeSeatId(guestData.seat.split(',')[0]);
             if (firstSeat && seatMap.has(firstSeat)) selectedSeatId = firstSeat;
           }
@@ -693,12 +734,12 @@
           dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
           label.textContent = `Synced (${assignedCount})`;
           updateSeatVisuals();
-          updateBottomBar();
           if (manual) showToast(`Synced ${assignedCount} assigned seats`, 'success');
         } catch (err) {
           applyGreetingAndRsvp();
           dot.className = 'w-2 h-2 rounded-full bg-amber-400';
           label.textContent = 'Offline';
+          updateSeatVisuals();
           if (manual) showToast('Could not reach Google Sheet.', 'orange');
         }
       }
@@ -728,7 +769,6 @@
         g.addEventListener('click', () => {
           selectedSeatId = selectedSeatId === seatId ? null : seatId;
           updateSeatVisuals();
-          updateBottomBar();
         });
         seat.el = g;
         seat.rectEl = rect;
@@ -737,16 +777,21 @@
       }
 
       function updateSeatVisuals() {
+        const input = document.getElementById('search-input');
+        if (input) searchQuery = input.value;
         const q = searchQuery.trim().toLowerCase();
-        let firstMatchId = null;
+
+        const matchedSeats = [];
 
         seatMap.forEach((seat) => {
           if (!seat.el) return;
+          const guestNames = (seat.guests && seat.guests.length ? seat.guests.join(' ') : (seat.guest || '')).toLowerCase();
           const isMatch = q.length > 0 && (
             seat.id.toLowerCase().includes(q) ||
-            (seat.guest && seat.guest.toLowerCase().includes(q))
+            guestNames.includes(q)
           );
-          if (isMatch && !firstMatchId) firstMatchId = seat.id;
+          if (isMatch) matchedSeats.push(seat);
+
           const isSelected = seat.id === selectedSeatId || isMatch;
 
           if (isSelected) {
@@ -762,16 +807,38 @@
           seat.el.classList.toggle('seat-dimmed', q.length > 0 && !isMatch);
         });
 
-        updateBottomBar(q.length > 0 && firstMatchId ? seatMap.get(firstMatchId) : null);
+        updateBottomBar({ query: q, matchedSeats });
       }
 
-      function updateBottomBar(overrideSeat = null) {
+      function updateBottomBar(state = null) {
         const title = document.getElementById('bottom-title');
         const subtitle = document.getElementById('bottom-subtitle');
         const clearBtn = document.getElementById('clear-btn');
         const icon = document.getElementById('bottom-icon');
-        const targetSeat = overrideSeat || (selectedSeatId ? seatMap.get(selectedSeatId) : null);
 
+        const q = state ? state.query : searchQuery.trim().toLowerCase();
+        const matchedSeats = state ? state.matchedSeats : [];
+
+        if (q.length > 0) {
+          if (matchedSeats.length > 0) {
+            const displayGuest = guestData.name && matchedSeats.some((s) => s.guests.some((g) => g.toLowerCase() === q))
+              ? guestData.name
+              : (matchedSeats[0].guests[0] || searchQuery.trim());
+            title.textContent = `${displayGuest} — Seat${matchedSeats.length > 1 ? 's' : ''} ${formatSeatList(matchedSeats)}`;
+            subtitle.textContent = formatZoneList(matchedSeats);
+            clearBtn.classList.remove('hidden');
+            icon.className = 'w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm';
+            return;
+          }
+
+          title.textContent = `No seat found for "${searchQuery.trim()}"`;
+          subtitle.textContent = 'Check spelling or tap any seat on the floor plan';
+          clearBtn.classList.remove('hidden');
+          icon.className = 'w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm';
+          return;
+        }
+
+        const targetSeat = selectedSeatId ? seatMap.get(selectedSeatId) : null;
         if (!targetSeat) {
           title.textContent = 'Find your assigned seat';
           subtitle.textContent = 'Search your name or tap any seat to see who sits there';
@@ -780,8 +847,9 @@
           return;
         }
 
-        title.textContent = targetSeat.guest ? `${targetSeat.guest} — Seat ${targetSeat.id}` : `Seat ${targetSeat.id}`;
-        subtitle.textContent = targetSeat.guest
+        const seatGuests = targetSeat.guests && targetSeat.guests.length ? targetSeat.guests.join(', ') : targetSeat.guest;
+        title.textContent = seatGuests ? `${seatGuests} — Seat ${targetSeat.id}` : `Seat ${targetSeat.id}`;
+        subtitle.textContent = seatGuests
           ? `Table ${targetSeat.id.split('-')[0]} • ${targetSeat.zoneName}`
           : `No guest assigned yet • ${targetSeat.zoneName}`;
         clearBtn.classList.remove('hidden');
@@ -900,15 +968,18 @@
       }, { passive: true });
 
       document.getElementById('search-input').addEventListener('input', (e) => {
+        e.target.dataset.userEdited = 'true';
         searchQuery = e.target.value;
         updateHintBadge();
         updateSeatVisuals();
       });
 
       document.getElementById('clear-btn').addEventListener('click', () => {
+        const input = document.getElementById('search-input');
+        input.dataset.userEdited = 'true';
         selectedSeatId = null;
         searchQuery = '';
-        document.getElementById('search-input').value = '';
+        input.value = '';
         updateHintBadge();
         updateSeatVisuals();
       });
@@ -965,12 +1036,12 @@
       applyZoom(160);
       updateHintBadge();
       updateSeatVisuals();
-      updateBottomBar();
       window.addEventListener('load', () => setDefaultScrollView(true));
-     const seatingBgImg = document.querySelector('.seating-bg-img');
-if (seatingBgImg) {
-  seatingBgImg.addEventListener('load', () => setDefaultScrollView(false));
-}
+      const seatingBgImg = document.querySelector('.seating-bg-img');
+      if (seatingBgImg) {
+        if (seatingBgImg.complete) setDefaultScrollView(false);
+        seatingBgImg.addEventListener('load', () => setDefaultScrollView(false));
+      }
 
       requestAnimationFrame(() => requestAnimationFrame(() => setDefaultScrollView(true)));
       fetchSheetData(false);
