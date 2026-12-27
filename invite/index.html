@@ -620,7 +620,7 @@
   </section>
 
   <!-- Background Music Player -->
-  <audio id="bg-music" loop preload="auto">
+  <audio id="bg-music" loop preload="auto" muted>
     <source src="be-my-baby_cut.mp3" type="audio/mpeg" />
   </audio>
 
@@ -987,8 +987,8 @@
       }
 
       function seedEmptySeats() {
-        for (let i = 1; i <= 10; i++) registerSeat(`H-${i}`, `H-${i}`, 'upper', 'Upper Gallery', null);
-        for (let i = 1; i <= 6; i++) registerSeat(`G-${i}`, `G-${i}`, 'upper', 'Upper Gallery', null);
+        for (let i = 1; i <= 8; i++) registerSeat(`H-${i}`, `H-${i}`, 'upper', 'Upper Gallery', null);
+        for (let i = 1; i <= 8; i++) registerSeat(`G-${i}`, `G-${i}`, 'upper', 'Upper Gallery', null);
         for (let i = 1; i <= 12; i++) registerSeat(`B-${i}`, `B-${i}`, 'upper', 'Upper Gallery', null);
         for (let i = 1; i <= 6; i++) registerSeat(`I-${i}`, `I-${i}`, 'dining-left', 'Main Dining Left', null);
         for (let i = 1; i <= 6; i++) registerSeat(`J-${i}`, `J-${i}`, 'dining-left', 'Main Dining Left', null);
@@ -1016,9 +1016,10 @@
           { x: 1077, y: 282, r: 4 }, { x: 1074, y: 314, r: 10 }, { x: 1068, y: 346, r: 16 }
         ].forEach((p) => drawUnavailableSeat(unavailLayer, p.x, p.y, 20, 20, p.r));
 
+        // Upper Gallery: H & G equal width (8 seats each: 4 top + 4 bottom, 4*22 + 3*6 + 12 = 118px)
         const gUpper = svgEl('g', { 'data-zone-group': 'upper' });
-        renderHorizontalTable(gUpper, 'H', 'H', 626, 36, 5, 22, 6);
-        renderHorizontalTable(gUpper, 'G', 'G', 812, 36, 3, 22, 6);
+        renderHorizontalTable(gUpper, 'H', 'H', 610, 36, 4, 22, 6);
+        renderHorizontalTable(gUpper, 'G', 'G', 762, 36, 4, 22, 6);
         renderHorizontalTable(gUpper, 'B', 'B', 960, 36, 6, 22, 6);
         zonesLayer.appendChild(gUpper);
 
@@ -1120,77 +1121,80 @@
         }
       });
 
-      // Background Music Toggle + Start on First Interaction
+      // Background Music Toggle + Muted Preview & Unlock on First Tap
       const bgMusic = document.getElementById('bg-music');
       const musicBtn = document.getElementById('music-toggle');
 
       if (bgMusic && musicBtn) {
         let userManuallyPaused = false;
-        let autoStarted = false;
 
         const setPlayingState = (playing) => {
-          musicBtn.classList.toggle('is-playing', playing);
+          musicBtn.classList.toggle('is-playing', playing && !bgMusic.muted);
         };
 
-        const tryStartMusic = () => {
-          if (userManuallyPaused || !bgMusic.paused) return;
-          bgMusic.play()
-            .then(() => {
-              autoStarted = true;
-              setPlayingState(true);
-              cleanupAutoStartListeners();
-            })
-            .catch(() => {});
+        const startMutedPreview = () => {
+          if (userManuallyPaused) return;
+          bgMusic.muted = true;
+          bgMusic.play().then(() => setPlayingState(true)).catch(() => {});
         };
 
-        const onFirstInteraction = (e) => {
-          if (musicBtn.contains(e.target)) return;
-          if (!autoStarted && !userManuallyPaused) {
-            tryStartMusic();
+        const unlockSound = async () => {
+          if (userManuallyPaused) return;
+          try {
+            bgMusic.muted = false;
+            await bgMusic.play();
+            setPlayingState(true);
+            cleanupUnlockListeners();
+          } catch (err) {
+            startMutedPreview();
           }
         };
 
-        const cleanupAutoStartListeners = () => {
-          window.removeEventListener('pointerdown', onFirstInteraction);
-          window.removeEventListener('touchstart', onFirstInteraction);
-          window.removeEventListener('scroll', onFirstInteraction);
-          window.removeEventListener('keydown', onFirstInteraction);
+        const cleanupUnlockListeners = () => {
+          window.removeEventListener('pointerdown', unlockSound);
+          window.removeEventListener('touchstart', unlockSound);
+          window.removeEventListener('click', unlockSound);
+          window.removeEventListener('keydown', unlockSound);
         };
+
+        startMutedPreview();
+        window.addEventListener('scroll', startMutedPreview, { passive: true, once: true });
 
         const openBtn = document.querySelector('.btn-open-overlay');
         if (openBtn) {
           openBtn.addEventListener('click', () => {
             userManuallyPaused = false;
-            tryStartMusic();
+            unlockSound();
           });
         }
 
-        window.addEventListener('pointerdown', onFirstInteraction, { passive: true });
-        window.addEventListener('touchstart', onFirstInteraction, { passive: true });
-        window.addEventListener('scroll', onFirstInteraction, { passive: true });
-        window.addEventListener('keydown', onFirstInteraction, { passive: true });
+        window.addEventListener('pointerdown', unlockSound, { passive: true });
+        window.addEventListener('touchstart', unlockSound, { passive: true });
+        window.addEventListener('click', unlockSound, { passive: true });
+        window.addEventListener('keydown', unlockSound, { passive: true });
 
         musicBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          try {
-            if (bgMusic.paused) {
-              userManuallyPaused = false;
+          if (bgMusic.paused) {
+            userManuallyPaused = false;
+            bgMusic.muted = false;
+            try {
               await bgMusic.play();
-              autoStarted = true;
+              cleanupUnlockListeners();
               setPlayingState(true);
-              cleanupAutoStartListeners();
-            } else {
-              userManuallyPaused = true;
-              bgMusic.pause();
+            } catch (err) {
               setPlayingState(false);
             }
-          } catch (err) {
+          } else if (bgMusic.muted) {
+            bgMusic.muted = false;
+            cleanupUnlockListeners();
+            setPlayingState(true);
+          } else {
+            userManuallyPaused = true;
+            bgMusic.pause();
             setPlayingState(false);
           }
         });
-
-        bgMusic.addEventListener('play', () => setPlayingState(true));
-        bgMusic.addEventListener('pause', () => setPlayingState(false));
       }
 
       const initialTo = getParamTo();
@@ -1220,3 +1224,4 @@
   </script>
 </body>
 </html>
+```[cite: 1, 2]
