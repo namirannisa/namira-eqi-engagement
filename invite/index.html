@@ -39,6 +39,12 @@
       background-color: #f8f6e9;
       color: #000000;
     }
+    html.is-locked,
+    html.is-locked body {
+      overflow: hidden;
+      height: 100%;
+      touch-action: none;
+    }
 
     /* 1. Greeting Hero */
     .greeting-hero {
@@ -99,7 +105,7 @@
       display: block;
     }
 
-    /* Button overlay for Section 2 ("Open") — higher & larger */
+    /* Button overlay for Section 2 ("Open") — rapid attention bounce + sink on click */
     .btn-open-overlay {
       position: absolute;
       left: 50%;
@@ -111,15 +117,25 @@
       background: transparent;
       line-height: 0;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      animation: openAttentionBounce 0.65s ease-in-out infinite;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+      will-change: transform;
     }
     .btn-open-overlay img {
       width: 100%;
       height: auto;
       display: block;
     }
-    .btn-open-overlay:active {
-      transform: translate(-50%, -50%) scale(0.96);
+    .btn-open-overlay:hover,
+    .btn-open-overlay:active,
+    .btn-open-overlay.is-sinking {
+      animation: none;
+      transform: translate(-50%, calc(-50% + 9px)) scale(0.95);
+      filter: brightness(0.94);
+    }
+    @keyframes openAttentionBounce {
+      0%, 100% { transform: translate(-50%, -50%); }
+      50% { transform: translate(-50%, calc(-50% - 14px)); }
     }
 
     /* Button overlay for Section 4 ("Temoean Restaurant") — higher & larger */
@@ -318,7 +334,7 @@
     }
   </style>
 </head>
-<body>
+<body class="is-locked">
   <!-- 1. GREETING HERO ("Hi,") -->
   <section id="greeting-section" class="greeting-hero">
     <div class="greeting-box">
@@ -334,10 +350,10 @@
       alt="Opening invitation"
     />
     <button
+      id="open-invite-btn"
       type="button"
       class="btn-open-overlay"
-      aria-label="Open invitation"
-      onclick="document.getElementById('gif-section-3').scrollIntoView({ behavior: 'smooth' })">
+      aria-label="Open invitation">
       <img
         src="https://lh3.googleusercontent.com/d/1ypzBGNeAzZuGXlsW8F9uklRQCcpN55Lk"
         alt="Open"
@@ -655,6 +671,33 @@
       let zoomPercent = 160;
       let userAdjustedScroll = false;
       let toastTimer = null;
+      let isInviteUnlocked = false;
+
+      function lockOpeningGate() {
+        isInviteUnlocked = false;
+        document.documentElement.classList.add('is-locked');
+        document.body.classList.add('is-locked');
+        window.scrollTo(0, 0);
+      }
+
+      function unlockOpeningGate() {
+        isInviteUnlocked = true;
+        document.documentElement.classList.remove('is-locked');
+        document.body.classList.remove('is-locked');
+      }
+
+      lockOpeningGate();
+
+      function preventLockedScroll(e) {
+        if (!isInviteUnlocked) e.preventDefault();
+      }
+      window.addEventListener('wheel', preventLockedScroll, { passive: false });
+      window.addEventListener('touchmove', preventLockedScroll, { passive: false });
+      window.addEventListener('keydown', (e) => {
+        if (!isInviteUnlocked && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
+          e.preventDefault();
+        }
+      });
 
       function getParamTo() {
         const params = new URLSearchParams(window.location.search);
@@ -1206,9 +1249,10 @@
         }
       });
 
-      // Background Music Toggle + Muted Preview & Unlock on First Tap
+      // Background Music Toggle + Android/iOS Gesture Unlock via Open Button
       const bgMusic = document.getElementById('bg-music');
       const musicBtn = document.getElementById('music-toggle');
+      const openBtn = document.getElementById('open-invite-btn');
 
       if (bgMusic && musicBtn) {
         let userManuallyPaused = false;
@@ -1217,63 +1261,57 @@
           musicBtn.classList.toggle('is-playing', playing && !bgMusic.muted);
         };
 
-        const startMutedPreview = () => {
-          if (userManuallyPaused) return;
-          bgMusic.muted = true;
-          bgMusic.play().then(() => setPlayingState(true)).catch(() => {});
-        };
-
-        const unlockSound = async () => {
-          if (userManuallyPaused) return;
+        const unlockAndPlayMusic = async () => {
+          userManuallyPaused = false;
           try {
             bgMusic.muted = false;
             await bgMusic.play();
             setPlayingState(true);
-            cleanupUnlockListeners();
           } catch (err) {
-            startMutedPreview();
+            try {
+              bgMusic.load();
+              bgMusic.muted = false;
+              await bgMusic.play();
+              setPlayingState(true);
+            } catch (retryErr) {
+              setPlayingState(false);
+            }
           }
         };
 
-        const cleanupUnlockListeners = () => {
-          window.removeEventListener('pointerdown', unlockSound);
-          window.removeEventListener('touchstart', unlockSound);
-          window.removeEventListener('click', unlockSound);
-          window.removeEventListener('keydown', unlockSound);
-        };
-
-        startMutedPreview();
-        window.addEventListener('scroll', startMutedPreview, { passive: true, once: true });
-
-        const openBtn = document.querySelector('.btn-open-overlay');
         if (openBtn) {
-          openBtn.addEventListener('click', () => {
-            userManuallyPaused = false;
-            unlockSound();
+          openBtn.addEventListener('pointerdown', () => {
+            openBtn.classList.add('is-sinking');
+          });
+          const releaseSink = () => openBtn.classList.remove('is-sinking');
+          openBtn.addEventListener('pointerup', releaseSink);
+          openBtn.addEventListener('pointercancel', releaseSink);
+          openBtn.addEventListener('pointerleave', releaseSink);
+
+          openBtn.addEventListener('click', async () => {
+            openBtn.classList.add('is-sinking');
+            unlockAndPlayMusic();
+            unlockOpeningGate();
+            setTimeout(() => {
+              openBtn.classList.remove('is-sinking');
+              const target = document.getElementById('gif-section-3');
+              if (target) target.scrollIntoView({ behavior: 'smooth' });
+            }, 150);
           });
         }
-
-        window.addEventListener('pointerdown', unlockSound, { passive: true });
-        window.addEventListener('touchstart', unlockSound, { passive: true });
-        window.addEventListener('click', unlockSound, { passive: true });
-        window.addEventListener('keydown', unlockSound, { passive: true });
 
         musicBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
           if (bgMusic.paused) {
-            userManuallyPaused = false;
+            await unlockAndPlayMusic();
+          } else if (bgMusic.muted) {
             bgMusic.muted = false;
             try {
               await bgMusic.play();
-              cleanupUnlockListeners();
               setPlayingState(true);
             } catch (err) {
               setPlayingState(false);
             }
-          } else if (bgMusic.muted) {
-            bgMusic.muted = false;
-            cleanupUnlockListeners();
-            setPlayingState(true);
           } else {
             userManuallyPaused = true;
             bgMusic.pause();
