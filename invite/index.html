@@ -643,9 +643,11 @@
       const SHEET_GID = '1498161826';
       const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}&range=B:F`;
       const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwO4c1ozAPjGz3BunOruSRgZbniLqUNRGnuMZxVnnuZ3TyRIamJrDyjondpWPF6V8vqOw/exec';
+      const CALENDAR_LOCATION_URL = 'https://maps.app.goo.gl/nhhVM53CKrie8T377';
 
       const seatMap = new Map();
       let guestData = { name: '', pax: '', seat: '' };
+      let matchedGuestSeats = [];
       let selectedSeatId = null;
       let searchQuery = '';
       let zoomPercent = 160;
@@ -655,6 +657,55 @@
       function getParamTo() {
         const params = new URLSearchParams(window.location.search);
         return (params.get('to') || '').trim();
+      }
+
+      function getGuestSeatText() {
+        if (matchedGuestSeats.length > 0) return matchedGuestSeats.join(', ');
+        if (guestData.seat && guestData.seat.trim()) return guestData.seat.trim();
+        return 'Not assigned yet';
+      }
+
+      function escapeIcsText(str) {
+        return String(str || '')
+          .replace(/\\/g, '\\\\')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,')
+          .replace(/\r?\n/g, '\\n');
+      }
+
+      function openCalendarEvent() {
+        const seatText = getGuestSeatText();
+        const title = "Namira & Eqi's Engagement";
+        const description = `Your seat: ${seatText}\n\nSee you there! Don't forget to wear all whites! :)`;
+
+        const icsContent = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//The Rattantouille//Engagement Invite//EN',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'BEGIN:VEVENT',
+          `UID:namira-eqi-engagement-20270206-${Date.now()}@therattantouille.site`,
+          'DTSTAMP:20270101T000000Z',
+          'DTSTART;TZID=Asia/Jakarta:20270206T093000',
+          'DTEND;TZID=Asia/Jakarta:20270206T133000',
+          `SUMMARY:${escapeIcsText(title)}`,
+          `LOCATION:${escapeIcsText(CALENDAR_LOCATION_URL)}`,
+          `DESCRIPTION:${escapeIcsText(description)}`,
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'namira-eqi-engagement.ics';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast(`Calendar ready (Seat: ${seatText})`, 'success');
       }
 
       function updateHintBadge() {
@@ -813,6 +864,8 @@
               });
             }
           });
+
+          matchedGuestSeats = matchedParamSeats;
 
           if (searchInput && !searchInput.dataset.userEdited && targetName) {
             searchInput.value = guestData.name || getParamTo();
@@ -1016,7 +1069,7 @@
           { x: 1077, y: 282, r: 4 }, { x: 1074, y: 314, r: 10 }, { x: 1068, y: 346, r: 16 }
         ].forEach((p) => drawUnavailableSeat(unavailLayer, p.x, p.y, 20, 20, p.r));
 
-        // Upper Gallery: H & G equal width (8 seats each: 4 top + 4 bottom, 4*22 + 3*6 + 12 = 118px)
+        // Upper Gallery: H & G equal width (8 seats each: 4 top + 4 bottom)
         const gUpper = svgEl('g', { 'data-zone-group': 'upper' });
         renderHorizontalTable(gUpper, 'H', 'H', 610, 36, 4, 22, 6);
         renderHorizontalTable(gUpper, 'G', 'G', 762, 36, 4, 22, 6);
@@ -1110,8 +1163,15 @@
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           });
-          msgEl.textContent = 'Thank you! Your RSVP has been recorded.';
-          showToast('RSVP saved', 'success');
+
+          if (payload.status === 'Confirmed') {
+            msgEl.textContent = 'Thank you! RSVP recorded & calendar event opened.';
+            showToast('RSVP saved! Adding to calendar...', 'success');
+            openCalendarEvent();
+          } else {
+            msgEl.textContent = 'Thank you! Your RSVP has been recorded.';
+            showToast('RSVP saved', 'success');
+          }
         } catch (err) {
           msgEl.textContent = 'Could not save RSVP. Please try again.';
           showToast('RSVP failed', 'orange');
@@ -1224,4 +1284,3 @@
   </script>
 </body>
 </html>
-```[cite: 1, 2]
