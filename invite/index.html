@@ -42,8 +42,15 @@
     html.is-locked,
     html.is-locked body {
       overflow: hidden;
-      height: 100%;
+      overscroll-behavior: none;
       touch-action: none;
+    }
+    body.is-locked {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
     }
 
     /* 1. Greeting Hero */
@@ -105,7 +112,7 @@
       display: block;
     }
 
-    /* Button overlay for Section 2 ("Open") — rapid attention bounce + sink on click */
+    /* Button overlay for Section 2 ("Open") — subtle rapid bounce + sink on click */
     .btn-open-overlay {
       position: absolute;
       left: 50%;
@@ -130,12 +137,12 @@
     .btn-open-overlay:active,
     .btn-open-overlay.is-sinking {
       animation: none;
-      transform: translate(-50%, calc(-50% + 9px)) scale(0.95);
+      transform: translate(-50%, calc(-50% + 5px)) scale(0.96);
       filter: brightness(0.94);
     }
     @keyframes openAttentionBounce {
       0%, 100% { transform: translate(-50%, -50%); }
-      50% { transform: translate(-50%, calc(-50% - 14px)); }
+      50% { transform: translate(-50%, calc(-50% - 5px)); }
     }
 
     /* Button overlay for Section 4 ("Temoean Restaurant") — higher & larger */
@@ -675,9 +682,9 @@
 
       function lockOpeningGate() {
         isInviteUnlocked = false;
+        window.scrollTo(0, 0);
         document.documentElement.classList.add('is-locked');
         document.body.classList.add('is-locked');
-        window.scrollTo(0, 0);
       }
 
       function unlockOpeningGate() {
@@ -687,6 +694,14 @@
       }
 
       lockOpeningGate();
+
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted && !isInviteUnlocked) {
+          lockOpeningGate();
+        } else if (window.scrollY > 40 && !isInviteUnlocked) {
+          unlockOpeningGate();
+        }
+      });
 
       function preventLockedScroll(e) {
         if (!isInviteUnlocked) e.preventDefault();
@@ -1333,7 +1348,10 @@
       applyZoom(160);
       updateHintBadge();
       updateSeatVisuals();
-      window.addEventListener('load', () => setDefaultScrollView(true));
+      window.addEventListener('load', () => {
+        if (!isInviteUnlocked) lockOpeningGate();
+        setDefaultScrollView(true);
+      });
       const seatingBgImg = document.querySelector('.seating-bg-img');
       if (seatingBgImg) {
         if (seatingBgImg.complete) setDefaultScrollView(false);
