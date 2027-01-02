@@ -41,16 +41,8 @@
     }
     html.is-locked,
     html.is-locked body {
-      overflow: hidden;
-      overscroll-behavior: none;
-      touch-action: none;
-    }
-    body.is-locked {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
     }
 
     /* 1. Greeting Hero */
@@ -679,38 +671,52 @@
       let userAdjustedScroll = false;
       let toastTimer = null;
       let isInviteUnlocked = false;
+      let gateMaxScroll = 0;
+
+      function computeGateMaxScroll() {
+        const gateSection = document.getElementById('gif-section-2');
+        if (!gateSection) return 0;
+        const rect = gateSection.getBoundingClientRect();
+        const sectionBottom = rect.bottom + window.scrollY;
+        return Math.max(0, Math.round(sectionBottom - window.innerHeight));
+      }
 
       function lockOpeningGate() {
         isInviteUnlocked = false;
-        window.scrollTo(0, 0);
         document.documentElement.classList.add('is-locked');
         document.body.classList.add('is-locked');
+        requestAnimationFrame(() => {
+          gateMaxScroll = computeGateMaxScroll();
+          if (window.scrollY > gateMaxScroll) {
+            window.scrollTo({ top: gateMaxScroll, behavior: 'instant' });
+          }
+        });
       }
 
       function unlockOpeningGate() {
         isInviteUnlocked = true;
+        gateMaxScroll = Infinity;
         document.documentElement.classList.remove('is-locked');
         document.body.classList.remove('is-locked');
       }
 
       lockOpeningGate();
 
-      window.addEventListener('pageshow', (e) => {
-        if (e.persisted && !isInviteUnlocked) {
-          lockOpeningGate();
-        } else if (window.scrollY > 40 && !isInviteUnlocked) {
-          unlockOpeningGate();
-        }
-      });
+      window.addEventListener('resize', () => {
+        if (!isInviteUnlocked) gateMaxScroll = computeGateMaxScroll();
+      }, { passive: true });
 
-      function preventLockedScroll(e) {
-        if (!isInviteUnlocked) e.preventDefault();
-      }
-      window.addEventListener('wheel', preventLockedScroll, { passive: false });
-      window.addEventListener('touchmove', preventLockedScroll, { passive: false });
-      window.addEventListener('keydown', (e) => {
-        if (!isInviteUnlocked && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
-          e.preventDefault();
+      window.addEventListener('scroll', () => {
+        if (isInviteUnlocked) return;
+        gateMaxScroll = Math.max(gateMaxScroll, computeGateMaxScroll());
+        if (window.scrollY > gateMaxScroll + 2) {
+          window.scrollTo({ top: gateMaxScroll, behavior: 'instant' });
+        }
+      }, { passive: true });
+
+      window.addEventListener('pageshow', () => {
+        if (!isInviteUnlocked) {
+          lockOpeningGate();
         }
       });
 
@@ -1349,7 +1355,9 @@
       updateHintBadge();
       updateSeatVisuals();
       window.addEventListener('load', () => {
-        if (!isInviteUnlocked) lockOpeningGate();
+        if (!isInviteUnlocked) {
+          gateMaxScroll = computeGateMaxScroll();
+        }
         setDefaultScrollView(true);
       });
       const seatingBgImg = document.querySelector('.seating-bg-img');
