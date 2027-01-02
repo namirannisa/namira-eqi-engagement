@@ -691,14 +691,30 @@
       let userAdjustedScroll = false;
       let toastTimer = null;
       let isInviteUnlocked = false;
+      const previousScrollRestoration =
+        'scrollRestoration' in history ? history.scrollRestoration : 'auto';
+
+      function resetLockedScroll() {
+        if (isInviteUnlocked) return;
+        window.scrollTo(0, 0);
+        const gate = document.getElementById('opening-gate');
+        if (gate) gate.scrollTop = 0;
+      }
 
       function applyGateState() {
         const unlockedSections = document.getElementById('unlocked-sections');
         if (!isInviteUnlocked) {
+          if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+          }
           document.documentElement.classList.add('is-locked');
           document.body.classList.add('is-locked');
           if (unlockedSections) unlockedSections.setAttribute('data-locked', 'true');
+          resetLockedScroll();
         } else {
+          if ('scrollRestoration' in history) {
+            history.scrollRestoration = previousScrollRestoration;
+          }
           document.documentElement.classList.remove('is-locked');
           document.body.classList.remove('is-locked');
           if (unlockedSections) unlockedSections.removeAttribute('data-locked');
@@ -712,14 +728,9 @@
 
       applyGateState();
 
-      window.addEventListener('pageshow', (e) => {
-        if (!isInviteUnlocked) {
-          applyGateState();
-          if (e.persisted) {
-            const gate = document.getElementById('opening-gate');
-            if (gate) gate.scrollTop = 0;
-          }
-        }
+      window.addEventListener('pageshow', () => {
+        applyGateState();
+        requestAnimationFrame(resetLockedScroll);
       });
 
       function getParamTo() {
@@ -1358,6 +1369,7 @@
       updateSeatVisuals();
       window.addEventListener('load', () => {
         applyGateState();
+        resetLockedScroll();
         setDefaultScrollView(true);
       });
       const seatingBgImg = document.querySelector('.seating-bg-img');
