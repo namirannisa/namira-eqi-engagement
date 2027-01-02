@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -42,7 +42,15 @@
     html.is-locked,
     html.is-locked body {
       overflow-x: hidden;
-      overscroll-behavior-y: contain;
+      overscroll-behavior-y: none;
+    }
+    html.is-locked #gif-section-3,
+    html.is-locked #gif-section-4,
+    html.is-locked #gif-section-5,
+    html.is-locked #seating-section,
+    html.is-locked #bridge-section,
+    html.is-locked #rsvp-section {
+      visibility: hidden;
     }
 
     /* 1. Greeting Hero */
@@ -672,6 +680,7 @@
       let toastTimer = null;
       let isInviteUnlocked = false;
       let gateMaxScroll = 0;
+      let lastTouchY = null;
 
       function computeGateMaxScroll() {
         const gateSection = document.getElementById('gif-section-2');
@@ -688,7 +697,7 @@
         requestAnimationFrame(() => {
           gateMaxScroll = computeGateMaxScroll();
           if (window.scrollY > gateMaxScroll) {
-            window.scrollTo({ top: gateMaxScroll, behavior: 'instant' });
+            window.scrollTo(0, gateMaxScroll);
           }
         });
       }
@@ -702,6 +711,35 @@
 
       lockOpeningGate();
 
+      window.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          lastTouchY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (isInviteUnlocked) return;
+        const currentY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : lastTouchY;
+        if (lastTouchY !== null && currentY !== null) {
+          const pullingDown = currentY < lastTouchY;
+          gateMaxScroll = Math.max(gateMaxScroll, computeGateMaxScroll());
+          if (pullingDown && window.scrollY >= gateMaxScroll - 1) {
+            e.preventDefault();
+            window.scrollTo(0, gateMaxScroll);
+          }
+        }
+        lastTouchY = currentY;
+      }, { passive: false });
+
+      window.addEventListener('wheel', (e) => {
+        if (isInviteUnlocked) return;
+        gateMaxScroll = Math.max(gateMaxScroll, computeGateMaxScroll());
+        if (e.deltaY > 0 && window.scrollY >= gateMaxScroll - 1) {
+          e.preventDefault();
+          window.scrollTo(0, gateMaxScroll);
+        }
+      }, { passive: false });
+
       window.addEventListener('resize', () => {
         if (!isInviteUnlocked) gateMaxScroll = computeGateMaxScroll();
       }, { passive: true });
@@ -709,8 +747,8 @@
       window.addEventListener('scroll', () => {
         if (isInviteUnlocked) return;
         gateMaxScroll = Math.max(gateMaxScroll, computeGateMaxScroll());
-        if (window.scrollY > gateMaxScroll + 2) {
-          window.scrollTo({ top: gateMaxScroll, behavior: 'instant' });
+        if (window.scrollY > gateMaxScroll) {
+          window.scrollTo(0, gateMaxScroll);
         }
       }, { passive: true });
 
