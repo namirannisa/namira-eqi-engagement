@@ -689,6 +689,7 @@
       let searchQuery = '';
       let zoomPercent = 160;
       let userAdjustedScroll = false;
+      let isProgrammaticMapScroll = false;
       let toastTimer = null;
       let isInviteUnlocked = false;
       const previousScrollRestoration =
@@ -859,7 +860,6 @@
         const seatLabel = `Seat${seats.length > 1 ? 's' : ''} ${formatSeatList(seats)}`;
         return `${uniqueTables} • ${seatLabel}`;
       }
-
 
       function pickMatchingGuestName(seats, query) {
         const q = (query || '').trim().toLowerCase();
@@ -1101,8 +1101,8 @@
         }
 
         const seatGuests = targetSeat.guests && targetSeat.guests.length ? targetSeat.guests.join(', ') : targetSeat.guest;
-        title.textContent = seatGuests || 'Available seat';
         const tableLabel = `Table ${targetSeat.id.split('-')[0]}`;
+        title.textContent = seatGuests || 'Available seat';
         subtitle.textContent = seatGuests
           ? `${tableLabel} • Seat ${targetSeat.id}`
           : `${tableLabel} • Seat ${targetSeat.id} • No guest assigned yet`;
@@ -1214,14 +1214,23 @@
         const zoomContainer = document.getElementById('map-zoom-container');
         if (!mapScroll || !zoomContainer) return;
         if (userAdjustedScroll && !force) return;
-        const ratio = window.innerWidth < 640 ? 0.56 : 0.46;
+
         const maxScrollLeft = Math.max(0, zoomContainer.scrollWidth - mapScroll.clientWidth);
+        if (maxScrollLeft === 0) return;
+
+        const ratio = window.innerWidth < 640 ? 0.85 : 0.65;
         const targetLeft = Math.min(maxScrollLeft, zoomContainer.scrollWidth * ratio);
+
+        isProgrammaticMapScroll = true;
         mapScroll.scrollLeft = Math.max(0, targetLeft);
         mapScroll.scrollTop = 0;
+        requestAnimationFrame(() => {
+          isProgrammaticMapScroll = false;
+        });
       }
 
       document.getElementById('map-scroll').addEventListener('scroll', () => {
+        if (isProgrammaticMapScroll) return;
         userAdjustedScroll = true;
       }, { passive: true });
 
@@ -1331,6 +1340,7 @@
             openBtn.classList.add('is-sinking');
             unlockAndPlayMusic();
             unlockOpeningGate();
+            requestAnimationFrame(() => setDefaultScrollView(false));
             setTimeout(() => {
               openBtn.classList.remove('is-sinking');
               const target = document.getElementById('gif-section-3');
