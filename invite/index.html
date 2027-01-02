@@ -1218,7 +1218,7 @@
         const maxScrollLeft = Math.max(0, zoomContainer.scrollWidth - mapScroll.clientWidth);
         if (maxScrollLeft === 0) return;
 
-        const ratio = window.innerWidth < 640 ? 0.36 : 0.32;
+        const ratio = window.innerWidth < 640 ? 0.26 : 0.24;
         const targetLeft = Math.min(maxScrollLeft, zoomContainer.scrollWidth * ratio);
 
         isProgrammaticMapScroll = true;
