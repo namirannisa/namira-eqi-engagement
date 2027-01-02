@@ -854,10 +854,12 @@
         return seats.map((s) => s.id).join(', ');
       }
 
-      function formatZoneList(seats) {
-        const uniqueZones = [...new Set(seats.map((s) => `Table ${s.id.split('-')[0]} • ${s.zoneName}`))];
-        return uniqueZones.join(' | ');
+      function formatSeatLine(seats) {
+        const uniqueTables = [...new Set(seats.map((s) => `Table ${s.id.split('-')[0]}`))].join(', ');
+        const seatLabel = `Seat${seats.length > 1 ? 's' : ''} ${formatSeatList(seats)}`;
+        return `${uniqueTables} • ${seatLabel}`;
       }
+
 
       function pickMatchingGuestName(seats, query) {
         const q = (query || '').trim().toLowerCase();
@@ -1075,8 +1077,8 @@
         if (q.length > 0) {
           if (matchedSeats.length > 0) {
             const displayGuest = pickMatchingGuestName(matchedSeats, searchQuery);
-            title.textContent = `${displayGuest} — Seat${matchedSeats.length > 1 ? 's' : ''} ${formatSeatList(matchedSeats)}`;
-            subtitle.textContent = formatZoneList(matchedSeats);
+            title.textContent = displayGuest;
+            subtitle.textContent = formatSeatLine(matchedSeats);
             clearBtn.classList.remove('hidden');
             icon.className = 'w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm';
             return;
@@ -1099,10 +1101,11 @@
         }
 
         const seatGuests = targetSeat.guests && targetSeat.guests.length ? targetSeat.guests.join(', ') : targetSeat.guest;
-        title.textContent = seatGuests ? `${seatGuests} — Seat ${targetSeat.id}` : `Seat ${targetSeat.id}`;
+        title.textContent = seatGuests || 'Available seat';
+        const tableLabel = `Table ${targetSeat.id.split('-')[0]}`;
         subtitle.textContent = seatGuests
-          ? `Table ${targetSeat.id.split('-')[0]} • ${targetSeat.zoneName}`
-          : `No guest assigned yet • ${targetSeat.zoneName}`;
+          ? `${tableLabel} • Seat ${targetSeat.id}`
+          : `${tableLabel} • Seat ${targetSeat.id} • No guest assigned yet`;
         clearBtn.classList.remove('hidden');
         icon.className = 'w-8 h-8 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm';
       }
@@ -1211,7 +1214,9 @@
         const zoomContainer = document.getElementById('map-zoom-container');
         if (!mapScroll || !zoomContainer) return;
         if (userAdjustedScroll && !force) return;
-        const targetLeft = zoomContainer.scrollWidth * 0.245;
+        const ratio = window.innerWidth < 640 ? 0.56 : 0.46;
+        const maxScrollLeft = Math.max(0, zoomContainer.scrollWidth - mapScroll.clientWidth);
+        const targetLeft = Math.min(maxScrollLeft, zoomContainer.scrollWidth * ratio);
         mapScroll.scrollLeft = Math.max(0, targetLeft);
         mapScroll.scrollTop = 0;
       }
